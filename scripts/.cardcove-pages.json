@@ -1,0 +1,165 @@
+{
+  "pairs": [
+    {
+      "slug": "chase-sapphire-preferred-vs-capital-one-venture",
+      "a": "chase-sapphire-preferred",
+      "b": "capital-one-venture"
+    },
+    {
+      "slug": "chase-sapphire-preferred-vs-amex-gold",
+      "a": "chase-sapphire-preferred",
+      "b": "amex-gold"
+    },
+    {
+      "slug": "chase-sapphire-preferred-vs-citi-strata-premier",
+      "a": "chase-sapphire-preferred",
+      "b": "citi-strata-premier"
+    },
+    {
+      "slug": "chase-sapphire-preferred-vs-chase-sapphire-reserve",
+      "a": "chase-sapphire-preferred",
+      "b": "chase-sapphire-reserve"
+    },
+    {
+      "slug": "chase-sapphire-reserve-vs-amex-platinum",
+      "a": "chase-sapphire-reserve",
+      "b": "amex-platinum"
+    },
+    {
+      "slug": "chase-sapphire-reserve-vs-capital-one-venture-x",
+      "a": "chase-sapphire-reserve",
+      "b": "capital-one-venture-x"
+    },
+    {
+      "slug": "amex-platinum-vs-capital-one-venture-x",
+      "a": "amex-platinum",
+      "b": "capital-one-venture-x"
+    },
+    {
+      "slug": "amex-gold-vs-amex-platinum",
+      "a": "amex-gold",
+      "b": "amex-platinum"
+    },
+    {
+      "slug": "capital-one-venture-vs-capital-one-venture-x",
+      "a": "capital-one-venture",
+      "b": "capital-one-venture-x"
+    },
+    {
+      "slug": "amex-gold-vs-capital-one-savor",
+      "a": "amex-gold",
+      "b": "capital-one-savor"
+    },
+    {
+      "slug": "bilt-obsidian-vs-chase-sapphire-preferred",
+      "a": "bilt-obsidian",
+      "b": "chase-sapphire-preferred"
+    },
+    {
+      "slug": "citi-double-cash-vs-wells-fargo-active-cash",
+      "a": "citi-double-cash",
+      "b": "wells-fargo-active-cash"
+    },
+    {
+      "slug": "citi-double-cash-vs-fidelity-rewards",
+      "a": "citi-double-cash",
+      "b": "fidelity-rewards"
+    },
+    {
+      "slug": "robinhood-gold-card-vs-citi-double-cash",
+      "a": "robinhood-gold-card",
+      "b": "citi-double-cash"
+    },
+    {
+      "slug": "apple-card-vs-citi-double-cash",
+      "a": "apple-card",
+      "b": "citi-double-cash"
+    },
+    {
+      "slug": "wells-fargo-active-cash-vs-chase-freedom-unlimited",
+      "a": "wells-fargo-active-cash",
+      "b": "chase-freedom-unlimited"
+    },
+    {
+      "slug": "chase-freedom-unlimited-vs-chase-freedom-flex",
+      "a": "chase-freedom-unlimited",
+      "b": "chase-freedom-flex"
+    },
+    {
+      "slug": "chase-freedom-flex-vs-discover-it-cash-back",
+      "a": "chase-freedom-flex",
+      "b": "discover-it-cash-back"
+    },
+    {
+      "slug": "amex-blue-cash-preferred-vs-amex-blue-cash-everyday",
+      "a": "amex-blue-cash-preferred",
+      "b": "amex-blue-cash-everyday"
+    },
+    {
+      "slug": "amex-blue-cash-preferred-vs-capital-one-savor",
+      "a": "amex-blue-cash-preferred",
+      "b": "capital-one-savor"
+    },
+    {
+      "slug": "capital-one-savor-vs-us-bank-altitude-go",
+      "a": "capital-one-savor",
+      "b": "us-bank-altitude-go"
+    },
+    {
+      "slug": "citi-strata-vs-amex-blue-cash-everyday",
+      "a": "citi-strata",
+      "b": "amex-blue-cash-everyday"
+    },
+    {
+      "slug": "wells-fargo-autograph-vs-capital-one-savor",
+      "a": "wells-fargo-autograph",
+      "b": "capital-one-savor"
+    },
+    {
+      "slug": "capital-one-quicksilver-vs-bofa-unlimited-cash",
+      "a": "capital-one-quicksilver",
+      "b": "bofa-unlimited-cash"
+    },
+    {
+      "slug": "hilton-surpass-vs-hilton-aspire",
+      "a": "hilton-surpass",
+      "b": "hilton-aspire"
+    },
+    {
+      "slug": "marriott-boundless-vs-world-of-hyatt",
+      "a": "marriott-boundless",
+      "b": "world-of-hyatt"
+    },
+    {
+      "slug": "delta-gold-vs-united-explorer",
+      "a": "delta-gold",
+      "b": "united-explorer"
+    },
+    {
+      "slug": "chase-ink-preferred-vs-amex-blue-business-plus",
+      "a": "chase-ink-preferred",
+      "b": "amex-blue-business-plus"
+    },
+    {
+      "slug": "chase-ink-unlimited-vs-chase-ink-cash",
+      "a": "chase-ink-unlimited",
+      "b": "chase-ink-cash"
+    }
+  ],
+  "stories": [
+    {
+      "slug": "fee-line",
+      "title": "The fee line",
+      "dek": "How much you have to spend before each of 22 annual-fee cards beats a no-fee card.",
+      "date": "Nov 30, 2026",
+      "image": "/og/stories/fee-line.png"
+    },
+    {
+      "slug": "credits-gap",
+      "title": "The credits gap",
+      "dek": "$7,228 of advertised credits on 18 cards — and the 59% people realistically use.",
+      "date": "Nov 30, 2026",
+      "image": "/og/stories/credits-gap.png"
+    }
+  ]
+}

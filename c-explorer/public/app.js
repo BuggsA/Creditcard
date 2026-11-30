@@ -4,13 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const CATS = Object.keys(CATEGORIES);
 
-  const PRESETS = {
-    Light: { dining: 100, groceries: 250, hotels: 0, airfare: 0, gas: 80, streaming: 20, other: 400 },
-    Typical: DEFAULT_SPEND,
-    Foodie: { dining: 700, groceries: 800, hotels: 50, airfare: 50, gas: 120, streaming: 40, other: 700 },
-    Traveler: { dining: 450, groceries: 400, hotels: 450, airfare: 450, gas: 100, streaming: 30, other: 1200 },
-    "Big spender": { dining: 900, groceries: 900, hotels: 400, airfare: 400, gas: 250, streaming: 60, other: 4000 },
-  };
+  const PRESETS = CC.PROFILES;
 
   const DEFAULTS = {
     spend: { ...DEFAULT_SPEND }, must: [], maxFee: 900, credit: "excellent", horizon: 1,
@@ -84,18 +78,24 @@
     s.other += moved;
     return s;
   }
-  const catRewards = (a, cat, sp) => CC.yearlyRewards(a, { [cat]: sp[cat] || 0 });
   const ftfPct = (c) => (c.ftf ? parseFloat(c.ftfRate || "3") / 100 : 0);
   // Rewards earned abroad minus foreign transaction fees.
   const abroadNet = (a) => state.abroad * ((CC.rate(a, "other") * a.pointValue) / 100 - ftfPct(a));
 
-  // Best yearly earnings per category across the cards the visitor already has.
+  // Yearly rewards per category for cards used together (best card for each dollar, caps and
+  // points pooling applied — e.g. Freedom Unlimited's points are worth more next to a Sapphire).
+  function groupCats(group, sp) {
+    const r = CC.walletRewards(group, sp);
+    const out = { total: r.total };
+    for (const k of CATS) out[k] = r.cats[k].reduce((s, u) => s + u.dollars, 0);
+    return out;
+  }
+  // What the cards the visitor already has earn on this spending.
   function walletBaseline(sp) {
     const cards = state.wallet.map(CC.byId).map(adjust);
-    const best = {};
-    for (const k of CATS) best[k] = Math.max(0, ...cards.map((a) => catRewards(a, k, sp)));
+    const best = groupCats(cards, sp);
     best.abroad = cards.length ? Math.max(...cards.map(abroadNet)) : 0;
-    best.total = CATS.reduce((s, k) => s + best[k], 0) + best.abroad;
+    best.total += best.abroad;
     return { cards, best };
   }
 
@@ -106,9 +106,9 @@
     const hasWallet = ctx.wallet.cards.length > 0;
     const perCat = {};
     let rewards = 0;
+    const g = groupCats(hasWallet ? [...ctx.wallet.cards, a] : [a], ctx.sp);
     for (const k of CATS) {
-      const v = catRewards(a, k, ctx.sp);
-      perCat[k] = hasWallet ? Math.max(0, v - ctx.wallet.best[k]) : v;
+      perCat[k] = hasWallet ? Math.max(0, g[k] - ctx.wallet.best[k]) : g[k];
       rewards += perCat[k];
     }
     const ab = abroadNet(a);
@@ -349,6 +349,7 @@
       if (n524) summary += ` <span class="flag warn">5/24</span> ${n524} Chase card${n524 > 1 ? "s" : ""} likely out of reach.`;
     }
     $("#summary").innerHTML = summary;
+    renderPicks(rows, best);
     renderSetbar();
     $("#panel-done span").textContent = `Show ${rows.length} card${rows.length === 1 ? "" : "s"}`;
 
@@ -380,6 +381,87 @@
       }).join("");
     }
     renderDock();
+  }
+
+  // ---------- "Your picks": the answer at a glance, above the table ----------
+  function renderPicks(rows, best) {
+    const el = $("#picks");
+    if (!rows.length) { el.innerHTML = ""; return; }
+    const hasWallet = state.wallet.length > 0;
+    // Picks come from personal cards (business cards have their own ranking), unless only business cards are left.
+    const personal = rows.filter((r) => !r.c.business);
+    const base = personal.length ? personal : rows;
+    const ok = base.filter((r) => !r.blocked524);
+    const pool = ok.length ? ok : base;
+    if (best.c.business && personal.length) best = pool.slice().sort((a, b) => b.net - a.net)[0];
+    const keeper = [...pool].sort((a, b) => b.ongoing - a.ongoing)[0];
+    const nofee = pool.filter((r) => !r.fee).sort((a, b) => b.ongoing - a.ongoing)[0];
+    const H = state.horizon;
+    const tile = (label, r, val, sub, cls = "") => `
+      <button class="pick ${cls}" data-open="${r.c.id}">
+        <span class="pk-label">${label}</span>
+        <span class="pk-card"><span class="chipart" style="background:linear-gradient(135deg,${r.c.colors[0]},${r.c.colors[1]})"></span><b>${esc(r.c.name)}</b></span>
+        <span class="pk-val mono">${val}</span>
+        <span class="pk-sub">${sub}</span>
+      </button>`;
+    let html = tile(hasWallet ? "Best card to add" : H === 1 ? "Most in year one" : `Most over ${H} years`, best, usd(best.net),
+      `${esc(best.c.issuer)} · ${best.bonus ? `incl. ${usd(best.bonus)} bonus` : "no bonus counted"}`, "lead");
+    if (keeper && keeper !== best)
+      html += tile(hasWallet ? "Adds most long-term" : "Best to keep", keeper, `${usd(keeper.ongoing)}<small>/yr</small>`, `every year after the bonus${keeper.fee ? ` · ${usd(keeper.fee)} fee` : ""}`);
+    if (nofee && nofee !== best && nofee !== keeper)
+      html += tile("Best with no annual fee", nofee, `${usd(nofee.ongoing)}<small>/yr</small>`, `${esc(nofee.c.issuer)} · costs nothing to keep`);
+    html += pairTile(rows);
+    el.innerHTML = html;
+  }
+  // Best two cards to hold together (on top of any the visitor already has), by yearly value.
+  function pairTile(rows) {
+    const cands = rows.filter((r) => !r.blocked524 && (!r.c.business || !rows.some((x) => !x.c.business))).map((r) => r.a);
+    if (cands.length < 2) return "";
+    const keep = ctx.wallet.cards;
+    const [top] = CC.bestCombos({ pool: cands, size: 2, keep, spend: ctx.sp, limit: 1 });
+    if (!top) return "";
+    const base = keep.length ? CC.walletOngoing(keep, ctx.sp) : 0;
+    const gain = top.score - base;
+    const wr = CC.walletRewards(top.group, ctx.sp);
+    const uses = top.cards.map((c) => {
+      const cats = CATS.filter((k) => wr.cats[k][0]?.card === c && (ctx.sp[k] || 0) > 0).map((k) => CATEGORIES[k].label.toLowerCase());
+      return `<b>${esc(c.name)}</b> for ${cats.length ? (cats.length > 2 ? cats.slice(0, 2).join(", ") + " +" + (cats.length - 2) : cats.join(" & ")) : "its perks"}`;
+    });
+    const pooled = top.cards.find((c) => CC.poolHub(c, top.group));
+    const href = `/wallet/${toHash()}&k=2`;
+    return `
+      <a class="pick pair" href="${href}">
+        <span class="pk-label">${keep.length ? "Best 2 cards to add" : "Best 2-card setup"}</span>
+        <span class="pk-card">${top.cards.map((c) => `<span class="chipart" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})"></span>`).join("")}<b>${top.cards.map((c) => esc(c.name)).join(" + ")}</b></span>
+        <span class="pk-val mono">${usd(gain)}<small>/yr</small></span>
+        <span class="pk-sub">${uses.join(" · ")}${pooled ? " · points pooled" : ""}</span>
+        <span class="pk-go">Build my wallet →</span>
+      </a>`;
+  }
+  $("#picks").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    state.open = b.dataset.open;
+    render();
+    document.querySelector(`tr.row[data-id="${state.open}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+
+  // Points pooling: what this card does with (or for) the cards it's held alongside.
+  function poolNote(r) {
+    const c = r.c, p = CC.poolOf(c);
+    if (!p) return "";
+    const P = CC.POOLS[p];
+    const names = (ids) => ids.map(CC.byId).filter(Boolean).map((x) => esc(x.name));
+    const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " or " + a[a.length - 1] : a[0]);
+    const wallet = ctx.wallet.cards;
+    const hub = CC.poolHub(r.a, [...wallet, r.a]);
+    if (hub) return `<p><b>Points pooled:</b> with your ${esc(hub.name)}, this card's rewards are worth ${+hub.pointValue.toFixed(2)}¢ each instead of ${+r.a.pointValue.toFixed(2)}¢. ${esc(P.how)}</p>`;
+    if (CC.isHub(c)) {
+      const fed = wallet.filter((x) => P.feeders.includes(x.id));
+      if (fed.length) return `<p><b>Points pooled:</b> makes your ${list(fed.map((x) => esc(x.name)))} rewards worth ${+r.a.pointValue.toFixed(2)}¢ each — counted in what it adds. ${esc(P.how)}</p>`;
+      return `<p><b>Pairs well with</b> ${list(names(P.feeders))}: ${esc(P.how)}</p>`;
+    }
+    return `<p><b>Pairs well with</b> ${list(names(P.hubs))}: its rewards become worth more. ${esc(P.how)}</p>`;
   }
 
   // "Should I keep paying the fee after year one?" — the most-asked question about fee cards.
@@ -424,6 +506,7 @@
         ${r.blocked524 ? `<p><b style="color:#fbbf24">Likely denied:</b> you've opened ${state.n524} cards in 24 months (Chase 5/24).</p>` : ""}
         <p><b>${esc(c.issuer)}:</b> ${esc(CC.issuerRule(c))}</p>
         <p><b>${c.network}:</b> ${esc(CC.networkNote(c))}</p>
+        ${poolNote(r)}
         ${grocNote}
       </div>
       <div><h4>Terms</h4>
@@ -435,6 +518,7 @@
         <div class="kv"><span>Intro APR</span><span>${c.introApr ? `0% · ${c.introApr}mo` : "—"}</span></div>
         <div class="kv"><span>Foreign fee</span><span>${c.ftf ? (c.ftfRate || "3%") : "none"}</span></div>
         ${c.offerNote ? `<p class="onote">${esc(c.offerNote)}</p>` : ""}
+        <p class="checked">Offer checked ${esc(CC.checkedOn(c))}</p>
         <div class="xbtns">
           <button data-have="${c.id}">I already have this</button>
           <a href="/cards/${c.id}/">Full breakdown</a>
@@ -545,8 +629,12 @@
   $("#sec-assume").open = state.pv !== "typical" || state.creditMode !== "realistic";
   $("#more-spend").open = state.superstore > 0 || state.abroad > 0;
   // Links from card pages (/#…&card=<id>) open that card's details.
-  const startCard = new URLSearchParams(location.hash.slice(1)).get("card");
+  const startParams = new URLSearchParams(location.hash.slice(1));
+  const startCard = startParams.get("card");
   if (CC.byId(startCard)) state.open = startCard;
+  // Links from comparison pages (/#…&cmp=a,b) open those cards side by side in the compare dock.
+  const startCmp = (startParams.get("cmp") || "").split(",").filter((id) => CC.byId(id) && !state.wallet.includes(id)).slice(0, 3);
+  if (startCmp.length) { state.selected = startCmp; state.dockMin = false; }
   render();
   if (state.open) document.querySelector(`tr.row[data-id="${state.open}"]`)?.scrollIntoView({ block: "center" });
 })();

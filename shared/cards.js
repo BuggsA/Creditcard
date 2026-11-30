@@ -111,6 +111,9 @@
     "Bank of America": "https://www.bankofamerica.com/credit-cards/",
     "Goldman Sachs": "https://www.apple.com/apple-card/",
     Bilt: "https://www.bilt.com/card",
+    "U.S. Bank": "https://www.usbank.com/credit-cards.html",
+    Fidelity: "https://www.fidelity.com/spend-save/visa-signature-card",
+    Robinhood: "https://robinhood.com/creditcard/",
   };
 
   // Application & bonus rules people ask about most. Issuers don't publish all of these;
@@ -124,6 +127,9 @@
     Discover: "Cashback Match is for new Discover cardmembers only.",
     "Goldman Sachs": "You apply in the Wallet app on an iPhone and see your offer before accepting it. Chase is set to take over as issuer (expected around 2028); Apple and Chase say nothing changes for cardholders in the meantime.",
     Bilt: "Issued by Column N.A. and serviced by Cardless. Bilt Cash and rewards on rent and mortgage payments have their own rules — read them on bilt.com.",
+    "U.S. Bank": "Known as sensitive to recent applications and often prefers existing customers; many applicants report denials with several new accounts in the last year.",
+    Fidelity: "Issued by Elan Financial Services. The 2% rate needs an eligible Fidelity account, which is free to open.",
+    Robinhood: "Invite-only: join the waitlist in the Robinhood app. The 3% rate needs an active Robinhood Gold membership.",
     "Bank of America": "Often limits new cards to about 2 in 2 months, 3 in 12 months and 4 in 24 months. The bonus may be unavailable if you've had this card in the last 24 months.",
   };
 
@@ -147,6 +153,8 @@
    * bonus.value/bonus.label override the computed bonus for non-point bonuses (e.g. free nights);
    * bonus.when describes bonuses with no spending requirement (e.g. "on approval").
    * business = small-business card (sole proprietors and freelancers can usually apply too).
+   * url = the card's own page at the issuer (falls back to the issuer's card list).
+   * checked = when this card's offer was last checked, if more recent than AS_OF.
    */
   const CARDS = [
     // ---------- Flexible travel points ----------
@@ -686,6 +694,110 @@
       bestFor: ["High-spending businesses that want simple 2% cash back", "A very large bonus if you can meet the spending"],
       notFor: ["Small spenders — the fee only pays off above about $7,500 a year compared with a no-fee 1.5% card", "Carrying a balance (it's a charge card)"],
     },
+
+    // ---------- Added Nov 30, 2026 (researched from issuer pages and card-review sites) ----------
+    {
+      id: "citi-strata", checked: "Nov 30, 2026", network: "Mastercard", name: "Strata Card", issuer: "Citi",
+      url: "https://www.citi.com/credit-cards/citi-strata-credit-card",
+      colors: ["#123a63", "#5b8fc7"], annualFee: 0, creditTier: "good", rewardType: "points", pointValue: 1,
+      bonus: { amount: 20000, unit: "points", spend: 1000, months: 3 },
+      offerNote: "Some 2026 listings showed 30,000 points for the same spending — check Citi for today's offer.",
+      earn: { groceries: 3, gas: 3, streaming: 3, dining: 2, other: 1 },
+      earnNote: "3x at supermarkets, gas & EV charging, select transit, and one Self-Select category (streaming by default; fitness, live entertainment and others also count); 2x at restaurants; 5x on hotels, cars and attractions through Citi Travel. Points are worth more paired with a Strata Premier.",
+      credits: [], perks: [], ftf: true, introApr: 0,
+      bestFor: ["Groceries and gas with no annual fee", "Pairing with a Strata Premier, which makes its points worth more"],
+      notFor: ["Use abroad (3% foreign transaction fee)", "Simple cash back — points are worth about 1¢ on their own"],
+    },
+    {
+      id: "us-bank-altitude-go", checked: "Nov 30, 2026", network: "Visa", name: "Altitude Go", issuer: "U.S. Bank",
+      url: "https://www.usbank.com/credit-cards/altitude-go-visa-signature-credit-card.html",
+      colors: ["#0c2340", "#2f6eb5"], annualFee: 0, creditTier: "good", rewardType: "points", pointValue: 1,
+      bonus: { amount: 20000, unit: "points", spend: 1000, months: 3 },
+      earn: { dining: 4, groceries: 2, gas: 2, streaming: 2, other: 1 },
+      earnNote: "4x on dining, takeout and restaurant delivery; 2x at grocery stores, grocery delivery, gas & EV charging and streaming. Points are worth 1¢ as cash back or travel.",
+      credits: [cr("streaming", 15, "Streaming credit", "Up to $15 a year after 11 straight months of streaming purchases", 12)],
+      perks: [], ftf: false, introApr: 12,
+      bestFor: ["Eating out, with no annual fee", "Travel abroad — no foreign transaction fee"],
+      notFor: ["Travel bookings — no bonus on flights or hotels"],
+    },
+    {
+      id: "us-bank-cash-plus", checked: "Nov 30, 2026", network: "Visa", name: "Cash+", issuer: "U.S. Bank",
+      url: "https://www.usbank.com/credit-cards/cash-plus-visa-signature-credit-card.html",
+      colors: ["#1f2d3d", "#d1495b"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
+      offerNote: "U.S. Bank's own pages have shown $200 and $250 offers in 2026.",
+      earn: { groceries: 2, other: 1 },
+      earnNote: "Pick two 5% categories each quarter (e.g. cell phone, utilities, TV & streaming, fast food, home improvement) on up to $2,000 a quarter combined — counted as a realistic ≈$150/yr — plus one everyday 2% category (grocery stores here; gas or restaurants also allowed).",
+      credits: [cr("other", 320, "Two 5% categories you choose", "Extra 4% on up to $2,000 a quarter in two categories you pick each quarter", 150)],
+      perks: [], ftf: true, introApr: 0,
+      bestFor: ["People who'll pick 5% categories each quarter (bills like phone and utilities)", "A 2% everyday category of your choice"],
+      notFor: ["Set-and-forget users — you choose categories every quarter", "Use abroad (3% foreign transaction fee)"],
+    },
+    {
+      id: "bofa-unlimited-cash", checked: "Nov 30, 2026", network: "Visa", name: "Unlimited Cash Rewards", issuer: "Bank of America",
+      url: "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
+      colors: ["#7f1d1d", "#dc2626"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
+      offerNote: "Bank of America's own page has advertised $250 for the same spending.",
+      earn: { other: 1.5 },
+      earnNote: "1.5% on everything. Bank of America Preferred Rewards members (with savings or investments there) earn 25%–75% more, up to 2.62%.",
+      credits: [], perks: [], ftf: true, introApr: 15,
+      bestFor: ["Simple 1.5% back with a long 0% intro APR", "Bank of America customers with Preferred Rewards, who earn up to 2.62%"],
+      notFor: ["Maximizing rewards without Preferred Rewards — 2% cards earn more"],
+    },
+    {
+      id: "fidelity-rewards", checked: "Nov 30, 2026", network: "Visa", name: "Fidelity Rewards Visa Signature", issuer: "Fidelity",
+      url: "https://www.fidelity.com/spend-save/visa-signature-card",
+      colors: ["#14532d", "#3f9c35"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      bonus: { amount: 0, unit: "usd" },
+      offerNote: "Usually no sign-up bonus; Fidelity has run a $150 offer at times.",
+      earn: { other: 2 },
+      earnNote: "2 points per $1, worth 2% when deposited into an eligible Fidelity account (brokerage, IRA, HSA, 529 or Cash Management). Points taken any other way are worth less.",
+      credits: [], perks: [], ftf: false, introApr: 0,
+      bestFor: ["Flat 2% that goes straight into savings or investments", "Travel abroad — no foreign transaction fee"],
+      notFor: ["A sign-up bonus — there usually isn't one", "People who don't want a Fidelity account"],
+    },
+    {
+      id: "robinhood-gold-card", checked: "Nov 30, 2026", network: "Visa", name: "Robinhood Gold Card", issuer: "Robinhood",
+      url: "https://robinhood.com/creditcard/",
+      colors: ["#3f2d0c", "#c9a227"], annualFee: 50, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      bonus: { amount: 0, unit: "usd" },
+      offerNote: "The card has no annual fee of its own, but needs a Robinhood Gold membership ($50/yr), which we count as the fee. It's invite-only: you join a waitlist in the Robinhood app.",
+      earn: { other: 3 },
+      earnNote: "3% on everything, no categories or caps; 5% on travel booked through Robinhood's travel portal. Issued by Coastal Community Bank.",
+      credits: [], perks: [], ftf: true, introApr: 0,
+      bestFor: ["The highest flat rate: 3% on everything", "Robinhood users who already pay for Gold"],
+      notFor: ["Getting it quickly — there's a waitlist", "Use abroad (3% foreign transaction fee on accounts opened since July 2026)"],
+    },
+    {
+      id: "discover-it-miles", checked: "Nov 30, 2026", network: "Discover", name: "Discover it Miles", issuer: "Discover",
+      url: "https://www.discover.com/credit-cards/travel/",
+      colors: ["#1e3a5f", "#f97316"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      bonus: { amount: 1, unit: "match", spend: 0, months: 12, value: 370, label: "Miles Match" },
+      offerNote: "Discover matches all the miles you earn in your first year; we estimate about $370 for typical spending.",
+      earn: { other: 1.5 },
+      earnNote: "1.5 miles per $1 on everything, worth 1¢ each as a statement credit for travel or as cash.",
+      credits: [], perks: [], ftf: false, introApr: 15,
+      bestFor: ["Effectively 3% back in year one (Miles Match)", "Travel abroad — no foreign transaction fee"],
+      notFor: ["Long-term value — 1.5x after the first year", "Places that don't take Discover, including many abroad"],
+    },
+    {
+      id: "hilton-aspire", checked: "Nov 30, 2026", network: "Amex", name: "Hilton Honors Aspire", issuer: "American Express",
+      url: "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/",
+      colors: ["#1c1917", "#78716c"], annualFee: 550, creditTier: "excellent", rewardType: "hotel", pointValue: 0.5,
+      bonus: { amount: 175000, unit: "points", spend: 6000, months: 6 },
+      offerNote: "Several sources showed 200,000 points (offer through Jan 13, 2027) for the same spending — check Amex for yours.",
+      earn: { hotels: 14, airfare: 7, dining: 7, other: 3 },
+      earnNote: "14x at Hilton; 7x on flights booked directly with airlines or Amex Travel, car rentals booked directly, and U.S. restaurants; 3x on everything else. Hotels here means Hilton.",
+      credits: [
+        cr("hotel", 400, "Hilton resort credit", "$200 twice a year at participating Hilton Resorts", 200),
+        cr("airline", 200, "Airline fee credit", "$50 each quarter on flight purchases", 140),
+        cr("hotel", 300, "Free night reward", "One free weekend or weeknight at most Hilton hotels each year", 250),
+      ],
+      perks: ["elite_status", "free_night"], ftf: false, introApr: 0,
+      bestFor: ["Hilton Diamond status without the stays", "Hilton loyalists who'll use the resort credit and free night"],
+      notFor: ["Anyone who doesn't stay at Hilton — the fee is $550"],
+    },
   ];
 
   // Monthly spend used when the visitor hasn't told us theirs.
@@ -808,13 +920,212 @@
     return out;
   }
 
+  /* ======================================================================
+   * Wallet engine: several cards used together.
+   * ====================================================================== */
+
+  // Spending profiles used across the site (calculator presets, card pages, rankings).
+  const PROFILES = {
+    Light: { dining: 100, groceries: 250, hotels: 0, airfare: 0, gas: 80, streaming: 20, other: 400 },
+    Typical: DEFAULT_SPEND,
+    Foodie: { dining: 700, groceries: 800, hotels: 50, airfare: 50, gas: 120, streaming: 40, other: 700 },
+    Traveler: { dining: 450, groceries: 400, hotels: 450, airfare: 450, gas: 100, streaming: 30, other: 1200 },
+    "Big spender": { dining: 900, groceries: 900, hotels: 400, airfare: 400, gas: 250, streaming: 60, other: 4000 },
+  };
+
+  /*
+   * Points programs where a no-fee "feeder" card's rewards can be moved to a "hub" card and
+   * redeemed at the hub's value (e.g. Freedom Unlimited's 1.5% becomes 1.5 Chase points, worth
+   * ≈2.25¢ once you also hold a Sapphire). Combining is allowed by each issuer's program terms;
+   * the wording stays hedged because issuers can change them.
+   */
+  const POOLS = {
+    chase: {
+      name: "Chase Ultimate Rewards",
+      hubs: ["chase-sapphire-preferred", "chase-sapphire-reserve", "chase-ink-preferred"],
+      feeders: ["chase-freedom-unlimited", "chase-freedom-flex", "chase-ink-cash", "chase-ink-unlimited"],
+      how: "Chase lets you move the points your Freedom and Ink Cash/Unlimited cards earn onto a Sapphire or Ink Preferred card, where they're worth more.",
+    },
+    citi: {
+      name: "Citi ThankYou",
+      hubs: ["citi-strata-premier"],
+      feeders: ["citi-double-cash", "citi-strata"],
+      how: "Double Cash and Strata Card earn ThankYou points; combined onto a Strata Premier they can go to Citi's travel partners.",
+    },
+    capitalone: {
+      name: "Capital One miles",
+      hubs: ["capital-one-venture-x", "capital-one-venture", "capital-one-ventureone"],
+      feeders: ["capital-one-quicksilver", "capital-one-savor"],
+      how: "Capital One lets you move cash rewards from Quicksilver or Savor to a Venture card as miles.",
+    },
+  };
+  const poolOf = (c) => Object.keys(POOLS).find((k) => POOLS[k].feeders.includes(c.id) || POOLS[k].hubs.includes(c.id));
+  const isHub = (c) => { const p = poolOf(c); return !!p && POOLS[p].hubs.includes(c.id); };
+  // Cents per point a card's rewards are worth inside this group of cards (pooling applied).
+  function pooledValue(c, group) {
+    const p = poolOf(c);
+    if (!p || isHub(c)) return c.pointValue;
+    const hubs = group.filter((x) => x !== c && POOLS[p].hubs.includes(x.id));
+    return Math.max(c.pointValue, ...hubs.map((h) => h.pointValue));
+  }
+  // The hub that upgrades a feeder in this group, if any.
+  function poolHub(c, group) {
+    const p = poolOf(c);
+    if (!p || isHub(c)) return null;
+    return group.filter((x) => x !== c && POOLS[p].hubs.includes(x.id)).sort((a, b) => b.pointValue - a.pointValue)[0] || null;
+  }
+
+  /*
+   * Yearly rewards for a group of cards used together: each dollar goes to whichever card earns
+   * the most for it, and when a card's category cap runs out the rest moves to the next-best card.
+   * Returns { total, cats: { [cat]: [{ card, spend, cents }] }, byCard: Map(card → dollars) }.
+   */
+  function walletRewards(group, spend = DEFAULT_SPEND) {
+    const cats = {};
+    const byCard = new Map(group.map((c) => [c, 0]));
+    let total = 0;
+    for (const cat of Object.keys(CATEGORIES)) {
+      let left = (spend[cat] || 0) * 12;
+      const tiers = [];
+      for (const c of group) {
+        const pv = pooledValue(c, group);
+        const cap = c.caps?.[cat];
+        tiers.push({ c, cents: rate(c, cat) * pv, cap: cap ?? Infinity });
+        if (cap != null) tiers.push({ c, cents: (c.capRate ?? 1) * pv, cap: Infinity });
+      }
+      tiers.sort((a, b) => b.cents - a.cents);
+      const used = [];
+      for (const t of tiers) {
+        if (left <= 0) break;
+        const take = Math.min(left, t.cap);
+        if (take <= 0 || t.cents <= 0) continue;
+        left -= take;
+        const dollars = (take * t.cents) / 100;
+        total += dollars;
+        byCard.set(t.c, byCard.get(t.c) + dollars);
+        const prev = used.find((u) => u.card === t.c);
+        if (prev) { prev.spend += take; prev.dollars += dollars; }
+        else used.push({ card: t.c, spend: take, cents: t.cents, dollars });
+      }
+      cats[cat] = used;
+    }
+    return { total, cats, byCard };
+  }
+  const groupFees = (group) => group.reduce((s, c) => s + c.annualFee, 0);
+  const groupCredits = (group) => group.reduce((s, c) => s + creditsValue(c), 0);
+  // Value of holding a group of cards every year (no bonuses): rewards + credits − fees.
+  function walletOngoing(group, spend = DEFAULT_SPEND) {
+    return walletRewards(group, spend).total + groupCredits(group) - groupFees(group);
+  }
+  // Bonuses this spending can reach, one card at a time (open them a few months apart).
+  function walletBonuses(group, spend = DEFAULT_SPEND) {
+    return group.reduce((s, c) => s + (bonusReachable(c, spend) ? bonusValue(c) : 0), 0);
+  }
+  function walletYear1(group, spend = DEFAULT_SPEND) {
+    return walletBonuses(group, spend) + walletRewards(group, spend).total + groupCredits(group) - group.reduce((s, c) => s + firstYearFee(c), 0);
+  }
+
+  /*
+   * Best groups of `size` cards for this spending. `pool` = candidate cards, `keep` = cards the
+   * person already has (always included, don't count toward `size`), `score(group)` = what to
+   * maximize (default: yearly value after the bonus year). Small searches are exhaustive; bigger
+   * ones first narrow the candidates to cards that are strong alone or best in some category.
+   */
+  function bestCombos({ pool, size, keep = [], spend = DEFAULT_SPEND, score, limit = 5, maxCandidates = 26 }) {
+    score = score || ((g) => walletOngoing(g, spend));
+    const keepIds = new Set(keep.map((c) => c.id));
+    let cands = pool.filter((c) => !keepIds.has(c.id));
+    if (!size || !cands.length) return [{ cards: [], group: keep, score: score(keep) }];
+    const est = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = (r * (n - i)) / (i + 1); return r; };
+    if (est(cands.length, size) > 20000) {
+      const solo = cands.map((c) => ({ c, v: score([...keep, c]) })).sort((a, b) => b.v - a.v);
+      const pick = new Set(solo.slice(0, Math.ceil(maxCandidates * 0.6)).map((x) => x.c));
+      for (const cat of Object.keys(CATEGORIES)) {
+        cands.map((c) => ({ c, v: rate(c, cat) * bestPointValue(c) })).sort((a, b) => b.v - a.v).slice(0, 3).forEach((x) => pick.add(x.c));
+      }
+      // Hubs and feeders matter together, so keep the hubs of any feeder we picked.
+      for (const c of [...pick]) { const p = poolOf(c); if (p) POOLS[p].hubs.forEach((h) => { const x = cands.find((y) => y.id === h); if (x) pick.add(x); }); }
+      cands = [...pick].slice(0, maxCandidates + 8);
+    }
+    const out = [];
+    const idx = [];
+    const walk = (start) => {
+      if (idx.length === size) {
+        const cards = idx.map((i) => cands[i]);
+        const group = [...keep, ...cards];
+        out.push({ cards, group, score: score(group) });
+        return;
+      }
+      for (let i = start; i < cands.length; i++) { idx.push(i); walk(i + 1); idx.pop(); }
+    };
+    walk(0);
+    out.sort((a, b) => b.score - a.score);
+    return out.slice(0, limit);
+  }
+  // The most a card's points can be worth (its own value, or its best hub's when pooled).
+  function bestPointValue(c) {
+    const p = poolOf(c);
+    if (!p || isHub(c)) return c.pointValue;
+    return Math.max(c.pointValue, ...POOLS[p].hubs.map((h) => CARDS.find((x) => x.id === h)?.pointValue || 0));
+  }
+
+  // Spending scaled to a monthly total while keeping the same category mix.
+  function scaleSpend(mix, monthly) {
+    const t = monthlyTotal(mix) || 1;
+    const out = {};
+    for (const k of Object.keys(CATEGORIES)) out[k] = ((mix[k] || 0) * monthly) / t;
+    return out;
+  }
+  // Best no-fee card (personal or business, matching `c`) for this spending, by yearly value.
+  function bestNoFeeFor(spend, { business = false, except = null, pool = CARDS } = {}) {
+    let best = null;
+    for (const x of pool) {
+      if (x.annualFee !== 0 || !!x.business !== business || x.id === except) continue;
+      const v = ongoingValue(x, spend);
+      if (!best || v > best.v) best = { c: x, v };
+    }
+    return best;
+  }
+  /*
+   * The monthly spending (same mix as `mix`) at which a fee card starts beating the best no-fee
+   * card every year. Returns 0 if it wins even at $0, null if it never does below $maxMonthly.
+   */
+  function breakEven(c, mix = DEFAULT_SPEND, { maxMonthly = 25000, pool = CARDS } = {}) {
+    if (!c.annualFee) return 0;
+    const gap = (m) => {
+      const s = scaleSpend(mix, m);
+      const nf = bestNoFeeFor(s, { business: !!c.business, except: c.id, pool });
+      return ongoingValue(c, s) - (nf ? nf.v : 0);
+    };
+    if (gap(0) >= 0) return 0;
+    let lo = 0, hi = null;
+    for (let m = 250; m <= maxMonthly; m += 250) { if (gap(m) >= 0) { hi = m; break; } lo = m; }
+    if (hi == null) return null;
+    for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (gap(mid) >= 0) hi = mid; else lo = mid; }
+    return hi;
+  }
+  // Rank of a card among comparable cards (personal vs business) for a spending profile.
+  function rankFor(c, spend, key = "ongoing", pool = CARDS) {
+    const f = key === "year1" ? firstYearValue : ongoingValue;
+    const peers = pool.filter((x) => !!x.business === !!c.business);
+    const mine = f(c, spend);
+    return { rank: 1 + peers.filter((x) => f(x, spend) > mine).length, of: peers.length };
+  }
+
+  // Full display name ("Chase Sapphire Preferred", but "Delta SkyMiles Gold", not "American Express Delta…").
+  const COBRANDS = ["Marriott", "Hilton", "World of Hyatt", "Delta", "United", "Discover", "Costco", "IHG", "Southwest", "Amazon", "Apple", "Bilt"];
+  const fullName = (c) => (COBRANDS.some((b) => c.name.startsWith(b)) || c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
+
   window.CC = {
+    PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
+    bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName,
     AS_OF, ICONS, icon, CATEGORIES, BENEFITS, PERKS, CREDIT_TIERS, REWARD_TYPES, CARDS, DEFAULT_SPEND,
     usd, bonusValue, bonusReachable, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
     midSentence, yearlyRewards, firstYearValue, ongoingValue, topEarn, matches, highlights,
-    issuerUrl: (c) => ISSUER_URLS[c.issuer],
+    issuerUrl: (c) => c.url || ISSUER_URLS[c.issuer],
     issuerRule: (c) => ISSUER_RULES[c.issuer],
     networkNote: (c) => NETWORK_NOTES[c.network],
     byId: (id) => CARDS.find((c) => c.id === id),
+    checkedOn: (c) => c.checked || AS_OF,
   };
 })();
