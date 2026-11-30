@@ -25,6 +25,10 @@ export default {
       return Response.redirect(site + url.pathname + url.search, 301);
     }
 
+    // Preview copies (NOINDEX set, see wrangler.preview.jsonc) tell search engines to stay away.
+    if (env.NOINDEX && url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
+    }
     const res = await env.ASSETS.fetch(request);
     const type = res.headers.get("content-type") || "";
     if (!res.body || !TEXT.test(type)) return res;
@@ -33,6 +37,7 @@ export default {
     const headers = new Headers(res.headers);
     headers.delete("content-length");
     headers.delete("etag");
+    if (env.NOINDEX) headers.set("x-robots-tag", "noindex, nofollow");
     return new Response(body, { status: res.status, statusText: res.statusText, headers });
   },
 };

@@ -98,6 +98,8 @@ The Worker name in the dashboard should match the `name` in that folder's `wrang
 
 **Manual:** `cd a-finder && npx wrangler deploy`
 
+**Preview of a branch (CardCove):** `cd c-explorer && npx wrangler deploy -c wrangler.preview.jsonc` publishes a separate Worker, `cardcove-preview`, on your workers.dev subdomain. It never redirects to the live domain and sends `noindex` (plus a robots.txt that disallows everything), so search engines ignore it. Delete it in the Cloudflare dashboard when you're done.
+
 ## Editing card data
 
 Edit `shared/cards.js`, then copy it into all three prototypes:
