@@ -58,15 +58,26 @@
         <div class="hh-presets"><span>Or start from a household like yours:</span><div><a href="/calculator/#s=100.250.0.0.80.20.400">Light <small>$850/mo</small></a><a href="/calculator/#s=300.500.80.100.150.40.900">Typical <small>$2,070/mo</small></a><a href="/calculator/#s=700.800.50.50.120.40.700">Foodie <small>$2,460/mo</small></a><a href="/calculator/#s=450.400.450.450.100.30.1200">Traveler <small>$3,080/mo</small></a><a href="/calculator/#s=900.900.400.400.250.60.4000">Big spender <small>$6,910/mo</small></a></div></div>
       </div>
       <aside class="cove-ledger" aria-labelledby="ledger-title">
-        <div class="ledger-top"><span>CardCove / Value statement</span><span>Example 01</span></div>
-        <div class="ledger-head"><h2 id="ledger-title">What you keep.</h2><p>Illustrative annual value · no welcome bonus</p></div>
+        <div class="ledger-top"><span>CardCove / Value statement</span><span id="ledger-mode">Example 01</span></div>
+        <div class="ledger-head"><h2 id="ledger-title">What you keep.</h2><p id="ledger-description">Illustrative annual value · no welcome bonus</p></div>
+        <div class="ledger-controls" id="ledger-controls" hidden>
+          <label for="ledger-card">Explore a card</label>
+          <select id="ledger-card"></select>
+          <div class="ledger-spend-label"><label for="ledger-spend">Monthly spending</label><output id="ledger-spend-out" for="ledger-spend"></output></div>
+          <input id="ledger-spend" type="range" min="0" max="5000" step="50" value="2000" />
+          <label for="ledger-profile">Spending mix</label>
+          <select id="ledger-profile"></select>
+          <label class="ledger-check"><input id="ledger-credit-toggle" type="checkbox" checked /> Count estimated usable credits</label>
+          <p id="ledger-mix" class="ledger-mix"></p>
+        </div>
         <dl class="ledger-lines">
-          <div><dt>Rewards on your spending</dt><dd>+$360</dd></div>
-          <div><dt>Credits you actually use</dt><dd>+$120</dd></div>
-          <div class="ledger-fee"><dt>Annual fee</dt><dd>−$95</dd></div>
+          <div><dt>Rewards on your spending</dt><dd id="ledger-rewards">+$360</dd></div>
+          <div><dt>Credits you actually use</dt><dd id="ledger-credits">+$120</dd></div>
+          <div class="ledger-fee"><dt>Annual fee</dt><dd id="ledger-fee">−$95</dd></div>
         </dl>
-        <div class="ledger-net"><span>Estimated net value<small>Every year, after the bonus</small></span><strong>$385<span>/yr</span></strong></div>
-        <div class="ledger-bottom"><span>Illustration, not an offer.</span><a href="/calculator/">Run your numbers →</a></div>
+        <div class="ledger-net"><span>Estimated net value<small>Every year, after the bonus</small></span><strong><span id="ledger-total" class="ledger-amount">$385</span><span>/yr</span></strong></div>
+        <div class="ledger-bottom"><span id="ledger-note">Illustration, not an offer.</span><a id="ledger-link" href="/calculator/">Run your numbers →</a></div>
+      <p class="ledger-sr" id="ledger-announcement" role="status"></p>
       </aside>
     </section>
 
@@ -188,6 +199,8 @@
     <p>Offers checked Dec 1, 2026. Terms change often and many vary by applicant, so confirm with the issuer before applying. Values are estimates using our point valuations and a realistic share of each card's credits. CardCove never checks your credit. Not financial advice.</p>
     <p class="links"><a href="/">Home</a> · <a href="/calculator/">Calculator</a> · <a href="/wallet/">Wallet builder</a> · <a href="/compare/">Compare cards</a> · <a href="/offers/">Offer watch</a> · <a href="/stories/">Stories</a> · <a href="/about/">About &amp; how we rank</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
+  <script src="/cards.js"></script>
+  <script src="/home-ledger.js"></script>
   <script src="/theme.js"></script>
 </body>
 </html>

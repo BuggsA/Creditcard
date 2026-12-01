@@ -323,6 +323,59 @@
   const noFeeFor = (r) => (r.c.business ? ctx.noFeeBiz : ctx.noFee);
   const beatsNoFee = (r) => r.fee > 0 && noFeeFor(r) && r.ongoing > noFeeFor(r).ongoing;
 
+  // Session-only comparison: pin the best visible result, then explore alternatives.
+  // Never compare unlike time horizons or wallet modes. No new financial calculation.
+  let scenarioBefore = null, scenarioNow = null, scenarioLast = null, scenarioAnim, scenarioTimer;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function scenarioUpdate(best) {
+    const root = $("#scenario");
+    if (!root) return;
+    root.hidden = false;
+    const walletKey = state.wallet.slice().sort().join(",");
+    scenarioNow = best ? { name: CC.fullName(best.c), net: best.net, horizon: Number(state.horizon), walletKey, spend: CC.monthlyTotal(state.spend) } : null;
+    $("#scenario-pin").disabled = !scenarioNow;
+    $("#scenario-pin").textContent = scenarioBefore ? "Pin current instead" : "Pin this scenario";
+    $("#scenario-clear").hidden = !scenarioBefore;
+    $("#scenario-results").hidden = !scenarioBefore;
+    if (!scenarioBefore) return;
+    const meta = x => x.name + " · " + usd(x.spend) + "/mo · " + (x.horizon === 1 ? "year one" : x.horizon + " years") + (x.walletKey ? " · wallet addition" : "");
+    $("#scenario-before").textContent = usd(scenarioBefore.net);
+    $("#scenario-before-meta").textContent = meta(scenarioBefore);
+    $("#scenario-now").textContent = scenarioNow ? usd(scenarioNow.net) : "—";
+    $("#scenario-now-meta").textContent = scenarioNow ? meta(scenarioNow) : "No cards match";
+    const comparable = scenarioNow && scenarioBefore.horizon === scenarioNow.horizon && scenarioBefore.walletKey === scenarioNow.walletKey;
+    const delta = comparable ? Math.round(scenarioNow.net) - Math.round(scenarioBefore.net) : null;
+    const el = $("#scenario-delta");
+    el.textContent = delta === null ? "—" : delta > 0 ? "+" + usd(delta) : delta < 0 ? "−" + usd(Math.abs(delta)) : "$0";
+    el.classList.toggle("negative", delta !== null && delta < 0);
+    el.classList.toggle("positive", delta !== null && delta > 0);
+    $("#scenario-delta-meta").textContent = !scenarioNow ? "Change filters to see results" : !comparable ? "Match the time horizon and existing wallet to compare" : scenarioNow.name === scenarioBefore.name ? "Same leading card" : "Leading card changed";
+    if (delta !== scenarioLast && scenarioLast !== null && !reducedMotion.matches && typeof el.animate === "function") {
+      if (scenarioAnim) scenarioAnim.cancel();
+      scenarioAnim = el.animate([{opacity:.55,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],{duration:180,easing:"ease-out"});
+    }
+    scenarioLast = delta;
+    clearTimeout(scenarioTimer);
+    scenarioTimer = setTimeout(() => { $("#scenario-status").textContent = "Scenario updated. " + (delta === null ? $("#scenario-delta-meta").textContent : "Change in top estimate: " + el.textContent + ". " + $("#scenario-delta-meta").textContent); }, 450);
+  }
+  function setupScenario() {
+    if (!$("#scenario")) return;
+    $("#scenario-pin").addEventListener("click", () => {
+      if (!scenarioNow) return;
+      scenarioBefore = {...scenarioNow};
+      scenarioLast = null;
+      scenarioUpdate(lastBest);
+    });
+    $("#scenario-clear").addEventListener("click", () => {
+      scenarioBefore = null;
+      scenarioLast = null;
+      clearTimeout(scenarioTimer);
+      $("#scenario-status").textContent = "Pinned scenario cleared.";
+      scenarioUpdate(lastBest);
+      $("#scenario-pin").focus();
+    });
+  }
+
   function render() {
     persist();
     buildCtx();
@@ -347,6 +400,7 @@
     const ranked = [...rows].sort((a, b) => b.net - a.net);
     const best = ranked.find((r) => !r.blocked524) || ranked[0];
     lastBest = best;
+    scenarioUpdate(best);
     const n524 = rows.filter((r) => r.blocked524).length;
     let summary = "No cards pass these filters.";
     if (rows.length) {
@@ -451,7 +505,7 @@
     if (!b) return;
     state.open = b.dataset.open;
     render();
-    document.querySelector(`tr.row[data-id="${state.open}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    document.querySelector(`tr.row[data-id="${state.open}"]`)?.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "auto" : "smooth" });
   });
 
   // Points pooling: what this card does with (or for) the cards it's held alongside.
@@ -631,6 +685,7 @@
   }
 
   buildPanel();
+  setupScenario();
   syncPanel();
   // Collapsed sections start open when they hold something the visitor set (e.g. from a shared link).
   $("#sec-wallet").open = state.wallet.length > 0 || state.n524 > 0;
