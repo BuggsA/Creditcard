@@ -8,7 +8,7 @@ Three standalone prototypes of a "find the credit card for you" site. Each one h
 | [`b-matchmaker/`](b-matchmaker) | **Kindred** | Warm cream & coral, serif type, friendly copy. | 5-question quiz, one question per screen → one top pick with plain-English "why it fits you" → runners-up, head-to-head verdicts, full ranked list. |
 | [`c-explorer/`](c-explorer) | **CardCove** | Dark, data-dense, monospace numbers. For power users. | Enter your monthly spending (sliders/presets) + must-have toggles → sortable table of *your* dollar value per card, stacked value bars, expandable rows, compare dock that tells you what spending would flip the winner. See [CardCove features](#cardcove-features). |
 
-Prototypes A and B carry a `noindex` tag so search engines only index CardCove (`c-explorer`), the live site.
+Prototypes A and B carry a `noindex` tag so search engines only index CardCove (`c-explorer`), the live site. CardCove's home page is at `/` and its calculator at `/calculator/` (see [CardCove pages](#cardcove-pages)).
 
 ## Card data
 
@@ -20,6 +20,22 @@ The same file holds the **value engine** every page uses: single-card value, car
 - **APRs are not listed**, because they depend on the applicant. The sites say "Variable — set by issuer".
 - **Values are estimates**: `pointValue` is our cents-per-point estimate, `credits[].value` is a realistic share of each credit's face value, and `caps` / `firstYearFee` are counted in the math.
 - Re-check offers regularly (monthly is a reasonable cadence) and update `AS_OF` when you do.
+
+## CardCove pages
+
+| Address | What it is | Source |
+| --- | --- | --- |
+| `/` | Home page: hero, today's picks for a typical household, the three tools, Offer watch, rankings, comparisons, stories, method, FAQ | generated (`homePage` in `scripts/build-cardcove-pages.mjs`) |
+| `/calculator/` | The calculator (table of every card for your spending) | hand-written `c-explorer/public/calculator/index.html` + `app.js` |
+| `/wallet/` | Wallet builder | generated shell + `wallet.js` |
+| `/compare/`, `/compare/<a>-vs-<b>/` | Compare picker and 29 head-to-head pages | generated (+ `compare.js`) |
+| `/best/`, `/best/<slug>/` | Rankings | generated |
+| `/offers/` | Offer watch: welcome offers that changed, newest first | generated from `OFFER_LOG` in `shared/cards.js` |
+| `/cards/<id>/`, `/stories/…`, `/about/`, `/privacy/` | Card breakdowns, data stories, method, privacy | generated |
+
+The calculator used to live at `/`. Links shared before the move (`/#s=…`) still work: the home page forwards any address with calculator settings in it to `/calculator/` with the same settings.
+
+**When you re-check offers:** update the card in `shared/cards.js`, set `AS_OF`, and add a line per change to the top of `OFFER_LOG` (kind `up`, `down`, `easier`, `harder` or `new`, with short "was" and "now" terms). The home page and `/offers/` pick it up on the next build.
 
 ## CardCove features
 

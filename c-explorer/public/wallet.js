@@ -206,7 +206,7 @@
         <div class="setup-btns">
           <button type="button" class="cta" id="w-copy">${CC.icon("check")} Copy my cheat sheet</button>
           <button type="button" class="ghost" id="w-share">${CC.icon("link")} Share this setup</button>
-          <a class="ghost" href="/${calcHash(res)}">Open in the calculator</a>
+          <a class="ghost" href="/calculator/${calcHash(res)}">Open in the calculator</a>
         </div>
       </section>`;
   }

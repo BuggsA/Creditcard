@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{{SITE}}/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>{{SITE}}/calculator/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>{{SITE}}/offers/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>{{SITE}}/wallet/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>{{SITE}}/compare/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>{{SITE}}/best/</loc><lastmod>2026-12-01</lastmod></url>

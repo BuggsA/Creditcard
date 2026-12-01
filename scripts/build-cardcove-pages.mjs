@@ -5,7 +5,8 @@
 //   c-explorer/public/wallet/index.html         the wallet builder (interactive; wallet.js)
 //   c-explorer/public/stories/…                 data stories
 //   c-explorer/public/about/, privacy/, sitemap.xml, robots.txt
-//   the internal-links block in c-explorer/public/index.html
+//   c-explorer/public/index.html (home page), offers/ (offer watch)
+//   the internal-links block in c-explorer/public/calculator/index.html (the calculator itself is hand-written)
 // Run from the repo root after editing card data:  node scripts/build-cardcove-pages.mjs
 // Absolute URLs are written as {{SITE}}; the Worker (c-explorer/src/worker.js) fills in the origin.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
@@ -34,7 +35,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const chip = (c, cls = "sm") => CC.cardArt(c, cls === "sm" ? "xs" : cls === "md" ? "md" : "lg", cls === "" ? "tilt" : "");
 const appLink = (spend, extra = {}) => {
   const p = new URLSearchParams({ s: CATS.map((k) => Math.round(spend[k] || 0)).join("."), ...extra });
-  return "/#" + p.toString();
+  return "/calculator/#" + p.toString();
 };
 const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "");
 const lc = (k) => CATEGORIES[k].label.toLowerCase();
@@ -168,8 +169,8 @@ const pairsFor = (c) => PAIRS.filter((p) => p.includes(c.id));
 
 // ---------- page shell ----------
 const THEME_BTN = `<button class="theme-btn" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>`;
-const NAV = [["/", "Calculator"], ["/wallet/", "Wallet builder"], ["/compare/", "Compare"], ["/best/", "Best cards"], ["/stories/", "Stories"]];
-function page({ path, title, description, image = "/og/default.png", imageAlt = "CardCove ranks credit cards by what they're worth for your spending", jsonld, body, section = "", wide = false, scripts = [], ogType = "article", modified = UPDATED_ISO }) {
+const NAV = [["/calculator/", "Calculator"], ["/wallet/", "Wallet builder"], ["/compare/", "Compare"], ["/best/", "Best cards"], ["/offers/", "Offer watch"], ["/stories/", "Stories"]];
+function page({ path, title, description, image = "/og/default.png", imageAlt = "CardCove ranks credit cards by what they're worth for your spending", jsonld, body, section = "", wide = false, scripts = [], ogType = "article", modified = UPDATED_ISO, head = "", mainClass = "" }) {
   // Every page is also described as a WebPage that belongs to the CardCove site, with its update date.
   jsonld["@graph"].push({
     "@type": "WebPage", "@id": `{{SITE}}${path}`, url: `{{SITE}}${path}`, name: title, description,
@@ -181,7 +182,7 @@ function page({ path, title, description, image = "/og/default.png", imageAlt = 
 <html lang="en-US">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />${head}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="{{SITE}}${path}" />
@@ -220,16 +221,16 @@ function page({ path, title, description, image = "/og/default.png", imageAlt = 
     <nav class="sitenav" aria-label="CardCove">${nav}</nav>
     <span class="top-sp"></span>
     ${THEME_BTN}
-    <a class="cta-top" href="/">${CC.icon("sliders")} <span class="label-long">Try it with your spending</span><span class="label-short">Try it</span></a>
+    <a class="cta-top" href="/calculator/">${CC.icon("sliders")} <span class="label-long">Try it with your spending</span><span class="label-short">Try it</span></a>
   </header>
   <nav class="mnav" aria-label="CardCove sections">${nav}</nav>
-  <main class="wrap${wide ? " wide" : ""}">
+  <main class="wrap${wide ? " wide" : ""}${mainClass ? " " + mainClass : ""}">
 ${body}
   </main>
   <footer class="wrap${wide ? " wide" : ""} foot">
     <nav aria-label="Best cards by category"><h2>Best cards for…</h2>${LIST.map((l) => `<a href="/best/${l.slug}/">${esc(l.short)}</a>`).join("")}</nav>
     <p>Offers checked ${esc(CC.AS_OF)}${UPDATED !== CC.AS_OF ? ` (newest cards ${esc(UPDATED)})` : ""}. Terms change often and many vary by applicant — always confirm with the issuer before applying. Values are estimates using our point valuations and a realistic share of each card's credits. CardCove never checks your credit. Not financial advice.</p>
-    <p class="links"><a href="/wallet/">Wallet builder</a> · <a href="/compare/">Compare cards</a> · <a href="/stories/">Stories</a> · <a href="/about/">About &amp; how we rank</a> · <a href="/privacy/">Privacy</a></p>
+    <p class="links"><a href="/">Home</a> · <a href="/calculator/">Calculator</a> · <a href="/wallet/">Wallet builder</a> · <a href="/compare/">Compare cards</a> · <a href="/offers/">Offer watch</a> · <a href="/stories/">Stories</a> · <a href="/about/">About &amp; how we rank</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
 ${[...scripts, "/theme.js"].map((s) => `  <script src="${s}"></script>`).join("\n")}
 </body>
@@ -703,7 +704,7 @@ function feeLineStory() {
       ${chart}
       <h2>How we worked it out</h2>
       <p>For every spending level from $0 to $25,000 a month, we scale a typical household's mix (${CATS.filter((k) => DEFAULT_SPEND[k]).map((k) => `${Math.round((DEFAULT_SPEND[k] / TOTAL) * 100)}% ${lc(k)}`).join(", ")}) and compare each card's yearly value after the bonus year — rewards plus credits minus the fee — with the best no-fee card at that same spending. The break-even point is where the fee card pulls ahead. Points use our estimated values (1.4–1.5¢ for flexible points); credits count at the share most people actually use. Sign-up bonuses are left out on purpose: they're a one-time reason to open a card, not to keep paying for it.</p>
-      <p>Your own mix matters more than your total: a card heavy on dining or travel breaks even much sooner if that's where your money goes. <a href="/">Run your own numbers</a> or <a href="/wallet/">build a wallet</a>.</p>
+      <p>Your own mix matters more than your total: a card heavy on dining or travel breaks even much sooner if that's where your money goes. <a href="/calculator/">Run your own numbers</a> or <a href="/wallet/">build a wallet</a>.</p>
       <h2>The numbers</h2>
       <div class="tscroll"><table class="t">
         <thead><tr><th>Card</th><th>Fee</th><th>Break-even</th><th>Without credits</th></tr></thead>
@@ -762,7 +763,7 @@ function creditsStory() {
         <tbody>${rows.map((r) => `<tr><td><a href="/cards/${r.c.id}/">${esc(fullName(r.c))}</a></td><td>${usd(r.c.annualFee)}</td><td>${usd(r.face)}</td><td>${usd(r.real)}</td></tr>`).join("")}</tbody>
       </table></div>
       <h2>How we count credits</h2>
-      <p>Each credit gets a "realistic" value: a travel credit that applies automatically to almost any trip counts in full; one that's split into monthly slices at specific merchants, needs a booking through the issuer, or covers something most people wouldn't otherwise buy counts for less. These are judgment calls — in the <a href="/">calculator</a> you can count credits in full or ignore them, and every card page lists each credit with the value we use.</p>
+      <p>Each credit gets a "realistic" value: a travel credit that applies automatically to almost any trip counts in full; one that's split into monthly slices at specific merchants, needs a booking through the issuer, or covers something most people wouldn't otherwise buy counts for less. These are judgment calls — in the <a href="/calculator/">calculator</a> you can count credits in full or ignore them, and every card page lists each credit with the value we use.</p>
       <p class="small">Data: card terms as of ${esc(CC.AS_OF)}${UPDATED !== CC.AS_OF ? ` (newest cards ${esc(UPDATED)})` : ""}.</p>
     </article>`;
   STORIES.push({ slug, title: "The credits gap", dek: `${usd(totalFace)} of advertised credits on ${rows.length} cards — and the ${Math.round((totalReal / totalFace) * 100)}% people realistically use.`, date: UPDATED, image: `/og/stories/${slug}.png` });
@@ -782,6 +783,169 @@ function storiesIndexPage() {
     </article>`;
   const jsonld = { "@context": "https://schema.org", "@graph": [crumbs([["CardCove", "/"], ["Stories", "/stories/"]])] };
   return page({ path: "/stories/", title: "Stories — what the credit card numbers say | CardCove", description: "Data stories from CardCove: when annual fees pay off, how much card credits are really worth, and more.", jsonld, body, section: "/stories/" });
+}
+
+// ---------- offer watch ----------
+const KIND = {
+  up: ["Better", "up"], down: ["Worse", "down"], easier: ["Easier to earn", "up"], harder: ["Harder to earn", "down"], new: ["New on CardCove", "new"],
+};
+function offerRow(e, { compact = false } = {}) {
+  const c = CC.byId(e.id);
+  const [label, tone] = KIND[e.kind];
+  const v = CC.bonusValue(c);
+  return `<li class="ow-row">
+    <span class="ow-badge ${tone}">${tone === "up" ? "▲" : tone === "down" ? "▼" : "★"} ${label}</span>
+    <a class="ow-card" href="/cards/${c.id}/">${CC.cardArt(c, "xs")}<b>${esc(fullName(c))}</b></a>
+    <span class="ow-terms">${e.was ? `<s>${esc(e.was)}</s> <i aria-hidden="true">→</i> ` : ""}<span>${esc(e.now)}</span></span>
+    ${compact ? "" : `<span class="ow-val mono">${v ? "≈" + usd(v) : "—"}</span>`}
+  </li>`;
+}
+function offersPage() {
+  const dates = [...new Set(CC.OFFER_LOG.map((e) => e.date))];
+  const counts = (d) => { const es = CC.OFFER_LOG.filter((e) => e.date === d); return { up: es.filter((e) => KIND[e.kind][1] === "up").length, down: es.filter((e) => KIND[e.kind][1] === "down").length, n: es.length }; };
+  const latest = counts(dates[0]);
+  const biggest = PERSONAL.map((c) => ({ c, v: CC.bonusValue(c) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
+  const body = `
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Offer watch</span></nav>
+    <article>
+      <p class="eyebrow">Last checked ${esc(dates[0])}</p>
+      <h1 class="display">Offer watch: welcome offers that <em>just changed</em></h1>
+      <p class="lead">We re-check every card's offer on its issuer's own page about once a month. On ${esc(dates[0])}, ${latest.up} offer${latest.up === 1 ? "" : "s"} got better and ${latest.down} got worse. Values are our estimates in dollars; offers vary by applicant, so confirm with the issuer before you apply.</p>
+      ${dates.map((d) => `<section class="ow-day"><h2>${esc(d)}</h2><ul class="ow-list">${CC.OFFER_LOG.filter((e) => e.date === d).map((e) => offerRow(e)).join("")}</ul></section>`).join("")}
+      <h2>The biggest offers right now</h2>
+      <ol class="rank">
+        ${biggest.map(({ c, v }, i) => `<li><span class="n">${i + 1}</span>${chip(c)}<div class="who"><a href="/cards/${c.id}/"><b>${esc(fullName(c))}</b></a><small>${esc(CC.bonusLabel(c))} ${CC.bonusTerms(c, true)}${CC.bonusMonthly(c) > TOTAL ? ` · needs ≈${usd(CC.bonusMonthly(c))}/mo` : ""}</small></div><dl><div><dt>Fee</dt><dd>${usd(c.annualFee)}</dd></div><div><dt>Bonus</dt><dd class="lime">${usd(v)}</dd></div></dl></li>`).join("")}
+      </ol>
+      <p><a href="/best/sign-up-bonus/">Every sign-up bonus, ranked →</a></p>
+      <p class="small">Bonuses are valued at our point estimates (1.4–1.5¢ for flexible points). A bonus only pays off if you can reach its spending requirement in time with spending you'd do anyway.</p>
+    </article>`;
+  const jsonld = { "@context": "https://schema.org", "@graph": [crumbs([["CardCove", "/"], ["Offer watch", "/offers/"]])] };
+  return page({ path: "/offers/", title: `Credit card offer watch: welcome bonuses that changed (${dates[0]})`, description: `Which credit card welcome offers went up or down this month: ${latest.up} better, ${latest.down} worse, checked on each issuer's page ${dates[0]}.`, jsonld, body, section: "/offers/", modified: new Date(dates[0] + " 12:00 UTC").toISOString().slice(0, 10) });
+}
+
+// ---------- home page ----------
+const ISSUERS = new Set(CARDS.map((c) => c.issuer)).size;
+const FAQ = [
+  ["How does CardCove work out what a credit card is worth?", "It adds up the card's sign-up bonus, the rewards it earns on the monthly spending you enter (respecting category caps), and a realistic share of its credits, then subtracts the annual fee. Points are valued at our estimates, and you can switch to cash-out (about 1¢) or transfer-partner (about 2¢) values."],
+  ["Is an annual-fee card worth it after the first year?", "The calculator's Yr 2+ column shows each card's value every year after the bonus, and every card page shows the monthly spending at which its fee starts paying for itself compared with the best no-fee card."],
+  ["Which card should I get next if I already have some?", "Add the cards you already have in the calculator or the wallet builder. CardCove then ranks each new card by what it adds on top of your wallet — including points you can pool, like Chase Freedom points moved to a Sapphire card — and flags cards you're unlikely to be approved for, such as under Chase's 5/24 rule."],
+  ["How does CardCove make money?", "It doesn't. No card issuer pays to be listed or ranked, and every “check the current offer” link goes straight to the issuer with no affiliate tracking."],
+  ["Does CardCove check my credit or store my spending?", "No. CardCove is free, runs in your browser and never checks your credit. Your spending is saved only in your own browser and in the page address when you share a link."],
+];
+function homePage() {
+  const S = DEFAULT_SPEND;
+  const personal = PERSONAL.map((c) => ({ c, v: value(c) }));
+  const best1 = personal.slice().sort((a, b) => b.v.year1 - a.v.year1)[0];
+  const keeper = personal.slice().sort((a, b) => b.v.ongoing - a.v.ongoing)[0];
+  const nofee = personal.filter((x) => !x.c.annualFee).sort((a, b) => b.v.ongoing - a.v.ongoing)[0];
+  const [pair] = CC.bestCombos({ pool: PERSONAL, size: 2, limit: 1 });
+  const pwr = CC.walletRewards(pair.group);
+  const useFor = (c) => CATS.filter((k) => pwr.cats[k][0]?.card === c && S[k]).map(lc);
+  const fan = [keeper.c, best1.c, pair.cards.find((c) => c !== keeper.c && c !== best1.c) || nofee.c];
+  const pick = (label, c, val, sub, href, cls = "") => `<a class="hpick ${cls}" href="${href}"><span class="pk-label">${label}</span><span class="hp-card">${CC.cardArt(c, "xs")}<b>${esc(c.name)}</b></span><span class="hp-val mono">${val}</span><span class="pk-sub">${sub}</span></a>`;
+  const presets = Object.entries(PROFILES).map(([p, sp]) => `<a href="${appLink(sp)}">${esc(p)} <small>${usd(CC.monthlyTotal(sp))}/mo</small></a>`).join("");
+  const latest = CC.OFFER_LOG.filter((e) => e.kind !== "new").slice(0, 6);
+  const top4 = personal.slice().sort((a, b) => b.v.year1 - a.v.year1).slice(0, 4);
+  const max4 = top4[0].v.year1;
+  const body = `
+    <section class="home-hero contours">
+      <div class="hh-copy">
+        <p class="kicker"><span>Free</span><span>${CARDS.length} cards · ${ISSUERS} issuers</span><span>Never checks your credit</span></p>
+        <h1 class="display">Find the card that's <em>actually</em> worth it — for how you spend.</h1>
+        <p class="lead">CardCove prices every card in dollars — sign-up bonus, rewards, credits and fees — for your spending, not an average. Then it tells you which cards to carry together, and which one to use for what.</p>
+        <div class="hh-ctas">
+          <a class="cta" href="/calculator/">${CC.icon("sliders")} Price every card for my spending</a>
+          <a class="ghost-btn" href="/wallet/">Build my wallet</a>
+        </div>
+        <div class="hh-presets"><span>Or start from a household like yours</span><div>${presets}</div></div>
+      </div>
+      <div class="hh-art" aria-hidden="true">
+        <div class="fan">${fan.map((c, i) => `<a class="fan-${i}" href="/cards/${c.id}/" tabindex="-1">${CC.cardArt(c, "lg")}</a>`).join("")}</div>
+        <div class="hh-tag t1"><small>Most in year one</small><b>${esc(best1.c.name)}</b><span class="mono">${usd(best1.v.year1)}</span></div>
+        <div class="hh-tag t2"><small>Best pair, every year</small><b>${pair.cards.map((c) => esc(c.name)).join(" + ")}</b><span class="mono">${usd(pair.score)}/yr</span></div>
+      </div>
+    </section>
+
+    <ul class="trust">
+      <li>${CC.icon("check-circle")} <span><b>${CARDS.length} real cards</b> from ${ISSUERS} issuers</span></li>
+      <li>${CC.icon("trend")} <span><b>Offers checked ${esc(CC.AS_OF)}</b> on issuers' own pages</span></li>
+      <li>${CC.icon("tag")} <span><b>No affiliate links</b> — no one pays to be ranked</span></li>
+      <li>${CC.icon("home")} <span><b>Private</b> — your spending stays in your browser</span></li>
+    </ul>
+
+    <section class="hsec">
+      <div class="hsec-head"><h2>Right now, for a typical household</h2><p>Spending ${usd(TOTAL)} a month: ${CATS.filter((k) => S[k]).map((k) => `${lc(k)} ${usd(S[k])}`).join(", ")}. <a href="/calculator/">Use your own numbers →</a></p></div>
+      <div class="hpicks">
+        ${pick("Most in year one", best1.c, usd(best1.v.year1), `incl. ${usd(best1.v.bonus)} bonus · ${usd(best1.c.annualFee)} fee`, `/cards/${best1.c.id}/`, "lead")}
+        ${pick("Best to keep", keeper.c, `${usd(keeper.v.ongoing)}<small>/yr</small>`, `every year after the bonus · ${usd(keeper.c.annualFee)} fee`, `/cards/${keeper.c.id}/`)}
+        ${pick("Best with no annual fee", nofee.c, `${usd(nofee.v.ongoing)}<small>/yr</small>`, `${esc(nofee.c.issuer)} · costs nothing to keep`, `/cards/${nofee.c.id}/`)}
+        <a class="hpick pair" href="/wallet/"><span class="pk-label">Best 2-card setup</span><span class="hp-card">${pair.cards.map((c) => CC.cardArt(c, "xs")).join("")}<b>${pair.cards.map((c) => esc(c.name)).join(" + ")}</b></span><span class="hp-val mono">${usd(pair.score)}<small>/yr</small></span><span class="pk-sub">${pair.cards.map((c) => `<b>${esc(c.name)}</b> for ${useFor(c).slice(0, 2).join(" & ") || "its perks"}`).join(" · ")}</span></a>
+      </div>
+    </section>
+
+    <section class="hsec">
+      <div class="hsec-head"><h2>Three ways to find your card</h2></div>
+      <div class="tools">
+        <a class="tool" href="/calculator/">
+          <div class="tool-vis vis-calc">${top4.map(({ c, v }) => `<div>${CC.cardArt(c, "xs")}<i style="width:${Math.round((v.year1 / max4) * 100)}%"></i><b class="mono">${usd(v.year1)}</b></div>`).join("")}</div>
+          <h3>Calculator</h3><p>Every card priced for your spending, side by side. Add the cards you have and see what each new one adds.</p><span class="go">Open the calculator →</span>
+        </a>
+        <a class="tool" href="/wallet/">
+          <div class="tool-vis vis-wallet">${CATS.filter((k) => S[k] && pwr.cats[k][0]).sort((a, b) => pwr.cats[b][0].cents - pwr.cats[a][0].cents).slice(0, 3).map((k) => { const u = pwr.cats[k][0]; return `<div><span>${CATEGORIES[k].label}</span>${CC.cardArt(u.card, "xs")}<b>${esc(u.card.name)}</b><em class="mono">${CC.rateLabel(u.card, k)}</em></div>`; }).join("")}</div>
+          <h3>Wallet builder</h3><p>The best two, three or four cards to carry together — and a cheat sheet of which card to use for what.</p><span class="go">Build my wallet →</span>
+        </a>
+        <a class="tool" href="/compare/">
+          <div class="tool-vis vis-vs">${CC.cardArt(CC.byId("chase-sapphire-preferred"), "md", "tilt")}<b class="vs">vs</b>${CC.cardArt(CC.byId("amex-gold"), "md", "tilt-r")}</div>
+          <h3>Compare</h3><p>Any two cards head to head: who wins for your spending, and exactly what would flip it.</p><span class="go">Compare cards →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="hsec">
+      <div class="hsec-head"><h2>Offer watch</h2><p>Welcome offers that changed when we last checked, ${esc(CC.OFFER_LOG[0].date)}. <a href="/offers/">All changes →</a></p></div>
+      <ul class="ow-list compact">${latest.map((e) => offerRow(e, { compact: true })).join("")}</ul>
+    </section>
+
+    <section class="hsec">
+      <div class="hsec-head"><h2>Best cards for…</h2><p><a href="/best/">Every ranking →</a></p></div>
+      <div class="bestgrid three">
+        ${LIST.filter((l) => !l.business).slice(0, 9).map((l) => { const [first] = listRows(l); return `<a href="/best/${l.slug}/" class="bestcell"><span class="bc-ic">${CC.icon(l.icon)}</span><span class="bc-t"><b>${esc(l.short)}</b><small>#1 ${esc(fullName(first.c))}</small></span></a>`; }).join("")}
+      </div>
+    </section>
+
+    <section class="hsec two-col">
+      <div>
+        <div class="hsec-head"><h2>Popular comparisons</h2></div>
+        <div class="vslinks one">${PAIRS.slice(0, 6).map((p) => { const [a, b] = p.map(CC.byId); return `<a href="/compare/${pairSlug(p)}/">${chip(a)}${chip(b)}<span>${esc(a.name)} <i>vs</i> ${esc(b.name)}</span></a>`; }).join("")}</div>
+      </div>
+      <div>
+        <div class="hsec-head"><h2>Stories</h2></div>
+        <div class="storylist one">${STORIES.map((st) => `<a href="/stories/${st.slug}/"><img src="${st.image}" alt="" loading="lazy" width="1200" height="630" /><span><b>${esc(st.title)}</b><span>${esc(st.dek)}</span></span></a>`).join("")}</div>
+      </div>
+    </section>
+
+    <section class="hsec">
+      <div class="hsec-head"><h2>How we value a card</h2><p><a href="/about/">More on our method →</a></p></div>
+      <ol class="steps">
+        <li><b>Sign-up bonus</b><span>Counted only if your spending can reach the requirement in time.</span></li>
+        <li><b>Rewards</b><span>What it earns on your spending, category by category, with caps.</span></li>
+        <li><b>Credits</b><span>The share most people actually use — not the brochure total.</span></li>
+        <li><b>Fees</b><span>The annual fee, and foreign transaction fees if you travel.</span></li>
+      </ol>
+    </section>
+
+    <section class="hsec faq" aria-labelledby="faq-h">
+      <div class="hsec-head"><h2 id="faq-h">Questions</h2></div>
+      ${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+    </section>`;
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "Organization", "@id": "{{SITE}}/#org", name: "CardCove", url: "{{SITE}}/", logo: "{{SITE}}/icons/icon-512.png" },
+    { "@type": "WebSite", "@id": "{{SITE}}/#website", name: "CardCove", url: "{{SITE}}/", inLanguage: "en-US", publisher: { "@id": "{{SITE}}/#org" } },
+    { "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ] };
+  // Links shared before the calculator moved (/#s=…) open it at its new address.
+  const head = `\n  <script>if(/(^|[#&])(s|card|cmp|w)=/.test(location.hash.slice(1)))location.replace("/calculator/"+location.hash);</script>`;
+  return page({ path: "/", title: "CardCove — find the credit card that's actually worth it for you", description: `Every credit card priced in dollars for your spending: sign-up bonus, rewards, credits and fees. Compare ${CARDS.length} cards, build the best wallet, and see which offers just changed. Free, no affiliate links.`, jsonld, body, wide: true, ogType: "website", head, mainClass: "home", section: "/" });
 }
 
 // ---------- about & privacy ----------
@@ -841,7 +1005,7 @@ function privacyPage() {
 
 // ---------- write everything ----------
 const write = (dir, html) => { mkdirSync(`${ROOT}/${dir}`, { recursive: true }); writeFileSync(`${ROOT}/${dir}/index.html`, html); };
-for (const dir of ["cards", "best", "about", "privacy", "compare", "wallet", "stories"]) if (existsSync(`${ROOT}/${dir}`)) rmSync(`${ROOT}/${dir}`, { recursive: true });
+for (const dir of ["cards", "best", "about", "privacy", "compare", "wallet", "stories", "offers"]) if (existsSync(`${ROOT}/${dir}`)) rmSync(`${ROOT}/${dir}`, { recursive: true });
 for (const c of CARDS) write(`cards/${c.id}`, cardPage(c));
 for (const l of LIST) write(`best/${l.slug}`, listPage(l));
 write("best", bestIndexPage());
@@ -850,13 +1014,15 @@ write("compare", compareIndexPage());
 write("wallet", walletPage());
 for (const [slug, html] of [feeLineStory(), creditsStory()]) write(`stories/${slug}`, html);
 write("stories", storiesIndexPage());
+write("offers", offersPage());
+write("", homePage());
 write("about", aboutPage());
 write("privacy", privacyPage());
 // Shared list for other build scripts (share images).
 writeFileSync("scripts/.cardcove-pages.json", JSON.stringify({ pairs: PAIRS.map((p) => ({ slug: pairSlug(p), a: p[0], b: p[1] })), stories: STORIES }, null, 2));
 
 const urls = [
-  ["/", UPDATED_ISO], ["/wallet/", UPDATED_ISO], ["/compare/", UPDATED_ISO], ["/best/", UPDATED_ISO], ["/stories/", UPDATED_ISO], ["/about/", UPDATED_ISO], ["/privacy/", UPDATED_ISO],
+  ["/", UPDATED_ISO], ["/calculator/", UPDATED_ISO], ["/offers/", UPDATED_ISO], ["/wallet/", UPDATED_ISO], ["/compare/", UPDATED_ISO], ["/best/", UPDATED_ISO], ["/stories/", UPDATED_ISO], ["/about/", UPDATED_ISO], ["/privacy/", UPDATED_ISO],
   ...LIST.map((l) => [`/best/${l.slug}/`, UPDATED_ISO]),
   ...STORIES.map((s) => [`/stories/${s.slug}/`, UPDATED_ISO]),
   ...PAIRS.map((p) => [`/compare/${pairSlug(p)}/`, UPDATED_ISO]),
@@ -874,7 +1040,7 @@ Sitemap: {{SITE}}/sitemap.xml
 `);
 
 // Crawlable links on the home page (between the seo:links markers).
-const index = readFileSync(`${ROOT}/index.html`, "utf8");
+const index = readFileSync(`${ROOT}/calculator/index.html`, "utf8");
 const links = `<!-- seo:links -->
       <section class="seo-links" aria-label="Guides">
         <div><h2>Best cards for…</h2>${LIST.map((l) => `<a href="/best/${l.slug}/">${esc(l.short)}</a>`).join("")}</div>
@@ -883,7 +1049,7 @@ const links = `<!-- seo:links -->
         <div><h2>CardCove</h2><a href="/wallet/">Wallet builder</a>${STORIES.map((s) => `<a href="/stories/${s.slug}/">${esc(s.title)}</a>`).join("")}<a href="/about/">About &amp; how we rank</a><a href="/privacy/">Privacy</a></div>
       </section>
       <!-- /seo:links -->`;
-writeFileSync(`${ROOT}/index.html`, index
+writeFileSync(`${ROOT}/calculator/index.html`, index
   .replace(/<!-- seo:links -->[\s\S]*?<!-- \/seo:links -->/, links)
   .replace(/\b\d+ popular credit cards\b/g, `${CARDS.length} popular credit cards`)
   .replace(/<span>\d+ cards<\/span>/, `<span>${CARDS.length} cards</span>`));

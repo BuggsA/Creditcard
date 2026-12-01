@@ -815,6 +815,36 @@
     },
   ];
 
+  /*
+   * Offer watch: changes to welcome offers and key terms, newest first. Add entries whenever offers
+   * are re-checked. kind: "up" (better offer), "down" (worse), "easier"/"harder" (spending
+   * requirement), "new" (card added to CardCove). was/now are short, human-readable terms.
+   */
+  const OFFER_LOG = [
+    { date: "Dec 1, 2026", id: "southwest-plus", kind: "up", was: "50,000 points", now: "80,000 points after $1,000 in 3 months" },
+    { date: "Dec 1, 2026", id: "hilton-aspire", kind: "up", was: "175,000 points", now: "200,000 points after $6,000 in 6 months, until Jan 13, 2027" },
+    { date: "Dec 1, 2026", id: "capital-one-venture", kind: "up", was: "75,000 miles", now: "75,000 miles + $300 travel credit after $4,000 in 3 months" },
+    { date: "Dec 1, 2026", id: "discover-it-cash-back", kind: "up", was: "Cashback Match", now: "$200 after $500 in 3 months + Cashback Match" },
+    { date: "Dec 1, 2026", id: "united-explorer", kind: "up", was: "60,000 miles", now: "70,000 miles after $3,000 in 3 months" },
+    { date: "Dec 1, 2026", id: "hilton-surpass", kind: "up", was: "130,000 points", now: "130,000 points + a free night after $3,000 in 6 months" },
+    { date: "Dec 1, 2026", id: "hilton-honors", kind: "up", was: "70,000 points", now: "70,000 points + a free night after $2,000 in 6 months" },
+    { date: "Dec 1, 2026", id: "fidelity-rewards", kind: "up", was: "No bonus", now: "$150 after $1,000 in 90 days (through Fidelity's offer page)" },
+    { date: "Dec 1, 2026", id: "prime-visa", kind: "up", was: "$150 gift card", now: "$200 Amazon gift card on approval" },
+    { date: "Dec 1, 2026", id: "delta-gold", kind: "easier", was: "After $3,000 in 6 months", now: "Up to 80,000 miles after $2,000 in 6 months" },
+    { date: "Dec 1, 2026", id: "amex-platinum", kind: "harder", was: "After $8,000 in 6 months", now: "Up to 175,000 points after $12,000 in 6 months" },
+    { date: "Dec 1, 2026", id: "amex-gold", kind: "harder", was: "After $6,000 in 6 months", now: "Up to 100,000 points after $8,000 in 6 months" },
+    { date: "Dec 1, 2026", id: "aa-platinum-select", kind: "down", was: "75,000 miles after $3,500 in 4 months", now: "50,000 miles after $2,500 in 3 months" },
+    { date: "Dec 1, 2026", id: "world-of-hyatt", kind: "down", was: "60,000 points", now: "4 free nights at Category 1–4 hotels after $5,000 in 3 months" },
+    { date: "Dec 1, 2026", id: "wells-fargo-active-cash", kind: "down", was: "$200", now: "$100 after $500 in 3 months" },
+    { date: "Dec 1, 2026", id: "amex-blue-cash-everyday", kind: "down", was: "$200", now: "$150 after $2,000 in 6 months" },
+    { date: "Nov 30, 2026", id: "citi-strata", kind: "new", was: "", now: "20,000 points after $1,000 in 3 months" },
+    { date: "Nov 30, 2026", id: "us-bank-altitude-go", kind: "new", was: "", now: "20,000 points after $1,000 in 90 days" },
+    { date: "Nov 30, 2026", id: "us-bank-cash-plus", kind: "new", was: "", now: "$200 after $1,000 in 90 days" },
+    { date: "Nov 30, 2026", id: "bofa-unlimited-cash", kind: "new", was: "", now: "$200 after $1,000 in 90 days" },
+    { date: "Nov 30, 2026", id: "robinhood-gold-card", kind: "new", was: "", now: "No bonus — 3% back on everything" },
+    { date: "Nov 30, 2026", id: "discover-it-miles", kind: "new", was: "", now: "Miles Match in your first year" },
+  ];
+
   // Monthly spend used when the visitor hasn't told us theirs.
   const DEFAULT_SPEND = { dining: 300, groceries: 500, hotels: 80, airfare: 100, gas: 150, streaming: 40, other: 900 };
 
@@ -1150,7 +1180,7 @@
   const fullName = (c) => (COBRANDS.some((b) => c.name.startsWith(b)) || c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
 
   window.CC = {
-    PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
+    OFFER_LOG, PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
     bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName, cardArt,
     AS_OF, ICONS, icon, CATEGORIES, BENEFITS, PERKS, CREDIT_TIERS, REWARD_TYPES, CARDS, DEFAULT_SPEND,
     usd, bonusValue, bonusReachable, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
