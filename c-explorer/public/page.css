@@ -735,7 +735,7 @@ article h2, main > h2, .hsec-head h2 { font-weight: 600; letter-spacing: -0.01em
 .home .home-hero .lead { font-size: clamp(16px, 1.8vw, 19px); line-height: 1.65; max-width: 42ch; }
 .hh-ctas .cta, .hh-ctas .ghost-btn { min-height: 46px; border-radius: 5px; }
 .hh-presets a { border-radius: 4px; padding: 6px 10px; }
-.cove-ledger { min-width: 0; position: relative; padding: clamp(20px, 3.2vw, 34px); background: var(--ledger-paper); color: var(--ledger-ink); border: 1px solid var(--ledger-rule); border-radius: 5px 5px 0 0; box-shadow: 9px 9px 0 color-mix(in srgb, var(--lime) 13%, transparent); font-variant-numeric: tabular-nums; }
+.cove-ledger { min-width: 0; position: relative; padding: clamp(20px, 3.2vw, 34px); background: var(--ledger-paper); color: var(--ledger-ink); border: 1px solid var(--ledger-rule); border-radius: 5px 5px 0 0; box-shadow: 9px 9px 0 color-mix(in srgb, var(--lime) 13%, transparent); }
 .cove-ledger::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -7px; height: 8px; background: linear-gradient(135deg, var(--ledger-paper) 50%, transparent 0) 0 0/14px 14px repeat-x, linear-gradient(225deg, var(--ledger-paper) 50%, transparent 0) 7px 0/14px 14px repeat-x; pointer-events: none; }
 .ledger-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--ledger-rule); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--ledger-muted); }
 .ledger-head { padding: 23px 0 12px; }
@@ -746,6 +746,7 @@ article h2, main > h2, .hsec-head h2 { font-weight: 600; letter-spacing: -0.01em
 .ledger-lines dt { font-size: 14px; font-weight: 500; }
 .ledger-lines dd { font-size: 18px; font-weight: 700; margin: 0; color: var(--ledger-positive); white-space: nowrap; }
 .ledger-lines .ledger-fee dd { color: var(--ledger-negative); }
+.ledger-lines .ledger-fee.is-zero dd { color: var(--ledger-ink); }
 .ledger-net { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 0; border-bottom: 2px solid var(--ledger-ink); border-top: 2px solid var(--ledger-ink); }
 .ledger-net > span { font-size: 14px; font-weight: 700; }
 .ledger-net small { display: block; font-weight: 400; margin-top: 4px; color: var(--ledger-muted); font-size: 12px; }

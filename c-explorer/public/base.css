@@ -239,7 +239,6 @@ body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font
 
 /* CardCove identity: a coastal financial ledger, not a rewards marketplace. */
 :root { --radius: 6px; --ledger-paper: #f5eedc; --ledger-ink: #18362f; --ledger-rule: #c6c6ab; --ledger-muted: #536658; --ledger-positive: #17614b; --ledger-negative: #9c4034; }
-body { font-variant-numeric: lining-nums tabular-nums; }
 .brand { font-weight: 700; letter-spacing: -.035em; }
 .brand .glyph { color: var(--lime); }
 .brand b i { color: inherit; }

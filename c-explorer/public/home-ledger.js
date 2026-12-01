@@ -14,7 +14,7 @@
   card.value = cc.byId("chase-freedom-unlimited") ? "chase-freedom-unlimited" : personal[0].id;
   profile.value = "Typical";
   range.value = String(Math.round(cc.monthlyTotal(cc.DEFAULT_SPEND) / 50) * 50);
-  const signed = (n, positive = true) => (positive ? "+" : "−") + cc.usd(Math.abs(n));
+  const signed = (n, positive = true) => (Math.round(n) === 0 ? "" : positive ? "+" : "−") + cc.usd(Math.abs(n));
   let last = null, anim, timer;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   function update(announce) {
@@ -31,6 +31,7 @@
     $("ledger-rewards").textContent = signed(rewards);
     $("ledger-credits").textContent = signed(used);
     $("ledger-fee").textContent = signed(fee, false);
+    $("ledger-fee").parentElement.classList.toggle("is-zero", !fee);
     total.textContent = cc.usd(value);
     total.classList.toggle("negative", value < 0);
     $("ledger-description").textContent = "Your estimated annual value · no welcome bonus";
