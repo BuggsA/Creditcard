@@ -912,6 +912,7 @@ function homePage() {
   const [pair] = CC.bestCombos({ pool: PERSONAL, size: 2, limit: 1 });
   const pwr = CC.walletRewards(pair.group);
   const useFor = (c) => CATS.filter((k) => pwr.cats[k][0]?.card === c && S[k]).map(lc);
+  const fan = [keeper.c, best1.c, pair.cards.find((c) => c !== keeper.c && c !== best1.c) || nofee.c];
   const pick = (label, c, val, sub, href, cls = "") => `<a class="hpick ${cls}" href="${href}"><span class="pk-label">${label}</span><span class="hp-card">${CC.cardArt(c, "xs")}<b>${esc(c.name)}</b></span><span class="hp-val">${val}</span><span class="pk-sub">${sub}</span></a>`;
   const presets = Object.entries(PROFILES).map(([p, sp]) => `<a href="${appLink(sp)}">${esc(p)} <small>${usd(CC.monthlyTotal(sp))}/mo</small></a>`).join("");
   const latest = CC.OFFER_LOG.filter((e) => e.kind !== "new").slice(0, 6);
@@ -924,43 +925,25 @@ function homePage() {
   const body = `
     <section class="home-hero contours">
       <div class="hh-copy">
-        <div class="cove-kicker"><span></span> The independent card ledger</div>
-        <h1 class="display">Know what your cards are worth.</h1>
-        <p class="lead">Forget the headline bonus. See what each card could put back in your pocket after fees, based on your spending and the perks you actually use.</p>
+        <h1 class="display">Find the credit card that's worth it for how you spend.</h1>
+        <p class="lead">CardCove prices every card in dollars for your own spending: the sign-up bonus, the rewards, the credits you'd really use, and the fee. Then it shows which cards work best together, and which one to use for what.</p>
         <div class="hh-ctas">
           <a class="cta" href="/calculator/">${CC.icon("sliders")} Price every card for my spending</a>
           <a class="ghost-btn" href="/wallet/">Build my wallet</a>
         </div>
         <div class="hh-presets"><span>Or start from a household like yours:</span><div>${presets}</div></div>
       </div>
-      <aside class="cove-ledger" aria-labelledby="ledger-title">
-        <div class="ledger-top"><span>CardCove / Value statement</span><span id="ledger-mode">Example 01</span></div>
-        <div class="ledger-head"><h2 id="ledger-title">What you keep.</h2><p id="ledger-description">Illustrative annual value · no welcome bonus</p></div>
-        <div class="ledger-controls" id="ledger-controls" hidden>
-          <label for="ledger-card">Explore a card</label>
-          <select id="ledger-card"></select>
-          <div class="ledger-spend-label"><label for="ledger-spend">Monthly spending</label><output id="ledger-spend-out" for="ledger-spend"></output></div>
-          <input id="ledger-spend" type="range" min="0" max="5000" step="50" value="2000" />
-          <label for="ledger-profile">Spending mix</label>
-          <select id="ledger-profile"></select>
-          <label class="ledger-check"><input id="ledger-credit-toggle" type="checkbox" checked /> Count estimated usable credits</label>
-          <p id="ledger-mix" class="ledger-mix"></p>
-        </div>
-        <dl class="ledger-lines">
-          <div><dt>Rewards on your spending</dt><dd id="ledger-rewards">+$360</dd></div>
-          <div><dt>Credits you actually use</dt><dd id="ledger-credits">+$120</dd></div>
-          <div class="ledger-fee"><dt>Annual fee</dt><dd id="ledger-fee">−$95</dd></div>
-        </dl>
-        <div class="ledger-net"><span>Estimated net value<small>Every year, after the bonus</small></span><strong><span id="ledger-total" class="ledger-amount">$385</span><span>/yr</span></strong></div>
-        <div class="ledger-bottom"><span id="ledger-note">Illustration, not an offer.</span><a id="ledger-link" href="/calculator/">Run your numbers →</a></div>
-      <p class="ledger-sr" id="ledger-announcement" role="status"></p>
-      </aside>
+      <div class="hh-art" aria-hidden="true">
+        <div class="fan">${fan.map((c, i) => `<a class="fan-${i}" href="/cards/${c.id}/" tabindex="-1">${CC.cardArt(c, "lg")}</a>`).join("")}</div>
+        <div class="hh-tag t1"><small>Most in year one</small><b>${esc(best1.c.name)}</b><span>${usd(best1.v.year1)}</span></div>
+        <div class="hh-tag t2"><small>Best pair, every year</small><b>${pair.cards.map((c) => esc(c.name)).join(" + ")}</b><span>${usd(pair.score)}/yr</span></div>
+      </div>
     </section>
 
-    <p class="trustline">${CARDS.length} cards from ${ISSUERS} issuers, with issuer links and estimated values. No affiliate links or paid placements. Your spending stays in your browser.</p>
+    <p class="trustline">${CARDS.length} cards from ${ISSUERS} issuers, each offer checked on the issuer's own site on ${esc(CC.AS_OF)}. No affiliate links and no paid placements, and your spending never leaves your browser.</p>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>The ledger for a typical household</h2><p>That's ${usd(TOTAL)} a month: ${CATS.filter((k) => S[k]).map((k) => `${lc(k)} ${usd(S[k])}`).join(", ")}. <a href="/calculator/">Use your own numbers</a>.</p></div>
+      <div class="hsec-head"><h2>Right now, for a typical household</h2><p>That's ${usd(TOTAL)} a month: ${CATS.filter((k) => S[k]).map((k) => `${lc(k)} ${usd(S[k])}`).join(", ")}. <a href="/calculator/">Use your own numbers</a>.</p></div>
       <div class="hpicks">
         ${pick("Most in year one", best1.c, usd(best1.v.year1), `incl. ${usd(best1.v.bonus)} bonus, ${usd(best1.c.annualFee)} fee`, `/cards/${best1.c.id}/`, "lead")}
         ${pick("Best to keep", keeper.c, `${usd(keeper.v.ongoing)}<small>/yr</small>`, `every year after the bonus, ${usd(keeper.c.annualFee)} fee`, `/cards/${keeper.c.id}/`)}
@@ -970,7 +953,7 @@ function homePage() {
     </section>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>Make your next move</h2></div>
+      <div class="hsec-head"><h2>Tools</h2></div>
       <div class="toolrows">
         <a class="toolrow" href="/calculator/">
           <div class="tr-copy"><h3>Calculator</h3><p>Every card priced for your spending, side by side. Add the cards you already have and it shows what each new card would add.</p><span class="go">Open the calculator</span></div>
@@ -1046,7 +1029,7 @@ function homePage() {
   ] };
   // Links shared before the calculator moved (/#s=…) open it at its new address.
   const head = `\n  <script>if(/(^|[#&])(s|card|cmp|w)=/.test(location.hash.slice(1)))location.replace("/calculator/"+location.hash);</script>`;
-  return page({ path: "/", title: "CardCove: find the credit card that's worth it for you", description: `Every credit card priced in dollars for your spending: bonus, rewards, credits and fees. Compare ${CARDS.length} cards and build the best wallet.`, jsonld, body, wide: true, ogType: "website", head, mainClass: "home", section: "/", scripts: ["/cards.js", "/home-ledger.js"] });
+  return page({ path: "/", title: "CardCove: find the credit card that's worth it for you", description: `Every credit card priced in dollars for your spending: bonus, rewards, credits and fees. Compare ${CARDS.length} cards and build the best wallet.`, jsonld, body, wide: true, ogType: "website", head, mainClass: "home", section: "/" });
 }
 
 // ---------- about & privacy ----------
