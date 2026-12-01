@@ -11,23 +11,23 @@
 
 :root {
   color-scheme: dark;
-  --bg: #102522;
-  --bg-1: #162e2a;
-  --bg-2: #203a34;
-  --bg-3: #29453e;
-  --line: #345049;
-  --line-2: #526b61;
-  --grid: #2a4039;
-  --text: #f4f1e6;
-  --text-2: #d7e1d6;
-  --muted: #adc3b8;
-  --faint: #8aa59a;
-  --lime: #b1ddc4;          /* accent used as text/lines */
-  --series: #81bda6;        /* accent used for chart bars and lines */
-  --fill: #e8c576;          /* accent used as a background */
-  --on-fill: #132b25;       /* text on --fill */
-  --accent-line: #77623c;
-  --glow: #2e3b2c;          /* flat accent tint (badges, highlighted rows) */
+  --bg: #0d100f;
+  --bg-1: #141817;
+  --bg-2: #1b201e;
+  --bg-3: #232927;
+  --line: #262d2a;
+  --line-2: #3b4440;
+  --grid: #1e2422;
+  --text: #ecefed;
+  --text-2: #c7ceca;
+  --muted: #8d9792;
+  --faint: #5f6965;
+  --lime: #b4f03c;          /* accent used as text/lines */
+  --series: #b4f03c;        /* accent used for chart bars and lines */
+  --fill: #b4f03c;          /* accent used as a background */
+  --on-fill: #0a1406;       /* text on --fill */
+  --accent-line: #3a5320;
+  --glow: #18200f;          /* flat accent tint (badges, highlighted rows) */
   --sky: #5cc2ee;
   --violet: #b4a2ff;
   --bad: #ff8f84;
@@ -35,11 +35,11 @@
   --warn-bg: #2c2208;
   --warn-line: #5a4612;
   --bar-bg: #2a312e;
-  --header-bg: rgba(16, 37, 34, .96);
+  --header-bg: rgba(13, 16, 15, .9);
   --scrim: rgba(0, 0, 0, .55);
   --shadow: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow-sm: 0 4px 12px rgba(0, 0, 0, .35);
-  --contour: rgba(177, 221, 196, .08);
+  --contour: rgba(180, 240, 60, .06);
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: var(--sans);      /* numbers use the sans with tabular figures, not a code font */
@@ -48,68 +48,68 @@
 /* Light theme: clean white paper, deep "money green" ink, lime only as a fill. */
 :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #f3efe4;
-    --bg-1: #fffdf7;
-    --bg-2: #ece7d9;
-    --bg-3: #e3ddcf;
-    --line: #dcd5c5;
-    --line-2: #bcb6a5;
-    --grid: #e6dfd1;
-    --text: #18362f;
-    --text-2: #344f43;
-    --muted: #58685a;
-    --faint: #68796c;
-    --lime: #1b6b58;
-    --series: #277c63;
-    --fill: #e8c576;
-    --on-fill: #152d26;
-    --accent-line: #b7c8b0;
-    --glow: #f0ead7;
+    --bg: #f6f7f5;
+    --bg-1: #ffffff;
+    --bg-2: #eff1ee;
+    --bg-3: #e6e9e5;
+    --line: #e0e3df;
+    --line-2: #c3c8c3;
+    --grid: #eceeeb;
+    --text: #121715;
+    --text-2: #333b37;
+    --muted: #5c6560;
+    --faint: #8b938e;
+    --lime: #2f6a12;
+    --series: #6fae1d;
+    --fill: #b4f03c;
+    --on-fill: #0f1d05;
+    --accent-line: #cfe3b5;
+    --glow: #f1f8e6;
     --sky: #0b74a8;
     --violet: #6a4fd0;
     --bad: #b8352b;
     --warn: #7d5200;
     --warn-bg: #fdf3dc;
     --warn-line: #ecd9a6;
-    --bar-bg: #e1ddcf;
-    --header-bg: rgba(243, 239, 228, .96);
+    --bar-bg: #e3e6e2;
+    --header-bg: rgba(246, 247, 245, .9);
     --scrim: rgba(18, 24, 21, .35);
     --shadow: 0 1px 2px rgba(18, 24, 21, .05);
     --shadow-sm: 0 2px 6px rgba(18, 24, 21, .08);
-    --contour: rgba(27, 107, 88, .09);
+    --contour: rgba(47, 106, 18, .08);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
       color-scheme: light;
-      --bg: #f3efe4;
-      --bg-1: #fffdf7;
-      --bg-2: #ece7d9;
-      --bg-3: #e3ddcf;
-      --line: #dcd5c5;
-      --line-2: #bcb6a5;
-      --grid: #e6dfd1;
-      --text: #18362f;
-      --text-2: #344f43;
-      --muted: #58685a;
-      --faint: #68796c;
-      --lime: #1b6b58;
-      --series: #277c63;
-      --fill: #e8c576;
-      --on-fill: #152d26;
-      --accent-line: #b7c8b0;
-      --glow: #f0ead7;
+      --bg: #f6f7f5;
+      --bg-1: #ffffff;
+      --bg-2: #eff1ee;
+      --bg-3: #e6e9e5;
+      --line: #e0e3df;
+      --line-2: #c3c8c3;
+      --grid: #eceeeb;
+      --text: #121715;
+      --text-2: #333b37;
+      --muted: #5c6560;
+      --faint: #8b938e;
+      --lime: #2f6a12;
+      --series: #6fae1d;
+      --fill: #b4f03c;
+      --on-fill: #0f1d05;
+      --accent-line: #cfe3b5;
+      --glow: #f1f8e6;
       --sky: #0b74a8;
       --violet: #6a4fd0;
       --bad: #b8352b;
       --warn: #7d5200;
       --warn-bg: #fdf3dc;
       --warn-line: #ecd9a6;
-      --bar-bg: #e1ddcf;
-      --header-bg: rgba(243, 239, 228, .96);
+      --bar-bg: #e3e6e2;
+      --header-bg: rgba(246, 247, 245, .9);
       --scrim: rgba(18, 24, 21, .35);
       --shadow: 0 1px 2px rgba(18, 24, 21, .05);
       --shadow-sm: 0 2px 6px rgba(18, 24, 21, .08);
-      --contour: rgba(27, 107, 88, .09);
+      --contour: rgba(47, 106, 18, .08);
   }
 }
 
@@ -236,10 +236,3 @@ body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font
 .brand b i { font-style: normal; font-weight: inherit; }
 .cardart.tilt, .cardart.tilt-r { transition: none; }
 .vs { font-style: normal !important; }
-
-/* CardCove identity: a coastal financial ledger, not a rewards marketplace. */
-:root { --radius: 6px; --ledger-paper: #f5eedc; --ledger-ink: #18362f; --ledger-rule: #c6c6ab; --ledger-muted: #536658; --ledger-positive: #17614b; --ledger-negative: #9c4034; }
-.brand { font-weight: 700; letter-spacing: -.035em; }
-.brand .glyph { color: var(--lime); }
-.brand b i { color: inherit; }
-:focus-visible { outline-color: var(--lime); outline-width: 2px; outline-offset: 3px; }
