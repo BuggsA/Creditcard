@@ -150,7 +150,9 @@
   };
 
   // Credit helper: `value` is what a typical cardholder actually gets out of it
-  // (used in all value math); `amount` is the advertised face value.
+  // (used in all value math); `amount` is the advertised face value. Credits whose
+  // terms mention an anniversary or first renewal (`renewalOnly`) aren't counted in
+  // year one; `excluded` credits (rotating categories) are listed but never counted.
   const cr = (type, amount, label, ease, value = amount) => ({ type, amount, label, ease, value, renewalOnly: /anniversary|after first renewal/i.test(ease) });
 
   /*
@@ -503,7 +505,7 @@
       bonus: { amount: 200, unit: "usd", spend: 500, months: 3 },
       earn: { dining: 3, other: 1 },
       earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required). Rotating rewards are excluded from estimates unless spending is known. 3% on dining and drugstores; 5% on Chase Travel.",
-      credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: ["cell_protection"], ftf: false, introApr: 15,
+      credits: [{ ...cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 0), excluded: true }], perks: ["cell_protection"], ftf: false, introApr: 15,
       bestFor: ["People happy to activate 5% categories each quarter", "Pairing with a Sapphire card for more value"],
       notFor: ["Anyone who wants zero effort: use Freedom Unlimited", "Simple earning: only 1% outside its categories"],
     },
@@ -514,7 +516,7 @@
       offerNote: "A $200 bonus after $500 in 3 months, plus Cashback Match, which doubles all the cash back you earn in your first year (estimated from your eligible spending).",
       earn: { other: 1 },
       earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required). Rotating rewards are excluded from estimates unless spending is known.",
-      credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: [], ftf: false, introApr: 15,
+      credits: [{ ...cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 0), excluded: true }], perks: [], ftf: false, introApr: 15,
       bestFor: ["First-year Cashback Match doubles your rewards", "No foreign transaction fees"],
       notFor: ["Travelers abroad: Discover acceptance is limited outside the U.S."],
     },
@@ -800,7 +802,7 @@
       url: "https://www.discover.com/credit-cards/travel/",
       colors: ["#1e3a5f", "#f97316"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 1, unit: "match", spend: 0, months: 12, label: "Miles Match" },
-      offerNote: "Discover matches all the miles you earn in your first year; we estimate about $370 for typical spending.",
+      offerNote: "Discover matches all the miles you earn in your first year; we estimate it from your spending.",
       earn: { other: 1.5 },
       earnNote: "1.5 miles per $1 on everything, worth 1¢ each as a statement credit for travel or as cash.",
       credits: [], perks: [], ftf: false, introApr: 15,
@@ -889,11 +891,27 @@
     if (!c.bonus.spend || !c.bonus.months) return true;
     return monthlyTotal(spend) * c.bonus.months >= c.bonus.spend;
   }
+  // Is the bonus counted in year one? Cashback/Miles Match always pays (it doubles what you earn);
+  // other bonuses need the spending requirement met in time.
+  const bonusCounts = (c, spend = DEFAULT_SPEND) => c.bonus.unit === "match" || bonusReachable(c, spend);
+  const firstYearBonus = (c, spend = DEFAULT_SPEND) => (bonusCounts(c, spend) ? bonusValue(c, spend) : 0);
   // Monthly spending needed to earn the bonus in time.
   const bonusMonthly = (c) => (c.bonus.spend && c.bonus.months ? Math.ceil(c.bonus.spend / c.bonus.months) : 0);
   function rate(c, cat) {
     return c.earn[cat] ?? c.earn.other ?? 1;
   }
+  // The rate in year one can be higher (`firstYearEarn`, e.g. 6% instead of 3%).
+  const earnRate = (c, cat, firstYear = false) => (firstYear ? c.firstYearEarn?.[cat] : undefined) ?? rate(c, cat);
+  // "0% for 15 months", "0% on balance transfers for 18 months", or "" when there's no intro APR.
+  function introAprText(c, short = false) {
+    const p = c.introApr, b = c.balanceTransferApr;
+    if (short) return p ? `0% · ${p} mo` : b ? `0% BT · ${b} mo` : "";
+    if (p && b && b !== p) return `0% for ${p} months on purchases, ${b} on balance transfers`;
+    if (p) return `0% for ${p} months`;
+    return b ? `0% on balance transfers for ${b} months` : "";
+  }
+  // Notes to show with the offer: conflicting/variable terms, then who the shown offer is for.
+  const offerNotes = (c) => [c.offerNote, c.eligibilityNote].filter(Boolean);
   function rateLabel(c, cat) {
     const r = rate(c, cat);
     if (!r) return "—";
@@ -901,7 +919,7 @@
   }
   // Realistic yearly value of the card's credits (not the advertised face value).
   function creditsValue(c, spend = DEFAULT_SPEND, firstYear = false) {
-    return c.credits.reduce((s, x) => s + (firstYear && x.renewalOnly ? 0 : /Rotating 5% categories/.test(x.label) ? 0 : x.value), 0);
+    return c.credits.reduce((s, x) => s + (x.excluded || (firstYear && x.renewalOnly) ? 0 : x.value), 0);
   }
   function creditsFace(c) {
     return c.credits.reduce((s, x) => s + x.amount, 0);
@@ -910,7 +928,7 @@
   function yearlyRewards(c, spend = DEFAULT_SPEND, firstYear = false) {
     let cents = 0;
     const groups = (c.sharedCaps || []).map(g => ({ ...g, remaining: g.limit }));
-    const earn = cat => (firstYear ? c.firstYearEarn?.[cat] : undefined) ?? rate(c, cat);
+    const earn = (cat) => earnRate(c, cat, firstYear);
     const cats = Object.keys(CATEGORIES).sort((a,b) => earn(b)-earn(a));
     for (const cat of cats) {
       const yearly = Math.max(0, spend[cat] || 0) * 12;
@@ -926,7 +944,7 @@
     return c.firstYearFee ?? c.annualFee;
   }
   function firstYearValue(c, spend = DEFAULT_SPEND) {
-    return (c.bonus.unit === "match" || bonusReachable(c, spend) ? bonusValue(c, spend) : 0) + yearlyRewards(c, spend, true) + creditsValue(c, spend, true) - firstYearFee(c);
+    return firstYearBonus(c, spend) + yearlyRewards(c, spend, true) + creditsValue(c, spend, true) - firstYearFee(c);
   }
   function ongoingValue(c, spend) {
     return yearlyRewards(c, spend) + creditsValue(c, spend) - c.annualFee;
@@ -967,7 +985,7 @@
       hotel_credit: c.credits.filter((x) => x.type === "hotel").map((x) => `${usd(x.amount)} ${midSentence(x.label)}`)[0] || (c.perks.includes("free_night") ? "Free hotel night every year" : null),
       airline_perks: c.perks.includes("free_bag") ? "First checked bag free" : null,
       lounge: c.perks.includes("lounge") ? "Airport lounge access" : null,
-      intro_apr: c.introApr ? `0% intro APR for ${c.introApr} months` : null,
+      intro_apr: c.introApr ? `0% intro APR for ${c.introApr} months` : c.balanceTransferApr ? `0% intro APR on balance transfers for ${c.balanceTransferApr} months` : null,
       no_ftf: !c.ftf ? "No foreign transaction fees" : null,
       no_annual_fee: c.annualFee === 0 ? "No annual fee, ever" : c.firstYearFee === 0 ? "$0 annual fee the first year" : null,
       build_credit: c.secured ? `Secured card: ${c.secured}` : null,
@@ -1043,7 +1061,7 @@
    * the most for it, and when a card's category cap runs out the rest moves to the next-best card.
    * Returns { total, cats: { [cat]: [{ card, spend, cents }] }, byCard: Map(card → dollars) }.
    */
-  function walletRewards(group, spend = DEFAULT_SPEND) {
+  function walletRewards(group, spend = DEFAULT_SPEND, firstYear = false) {
     const cats = {};
     const remainingCaps = new Map(group.map(c => [c, (c.sharedCaps || []).map(g => ({...g, remaining: g.limit}))]));
     const byCard = new Map(group.map((c) => [c, 0]));
@@ -1054,7 +1072,7 @@
       for (const c of group) {
         const pv = pooledValue(c, group);
         const cap = c.caps?.[cat] ?? c.sharedCaps?.find(g => g.categories.includes(cat))?.limit;
-        tiers.push({ c, cents: rate(c, cat) * pv, cap: cap ?? Infinity, shared: remainingCaps.get(c).find(g => g.categories.includes(cat)) });
+        tiers.push({ c, cents: earnRate(c, cat, firstYear) * pv, cap: cap ?? Infinity, shared: remainingCaps.get(c).find(g => g.categories.includes(cat)) });
         if (cap != null) tiers.push({ c, cents: (c.capRate ?? 1) * pv, cap: Infinity });
       }
       tiers.sort((a, b) => b.cents - a.cents);
@@ -1084,10 +1102,10 @@
   }
   // Bonuses this spending can reach, one card at a time (open them a few months apart).
   function walletBonuses(group, spend = DEFAULT_SPEND) {
-    return group.reduce((s, c) => s + (c.bonus.unit === "match" || bonusReachable(c, spend) ? bonusValue(c, spend) : 0), 0);
+    return group.reduce((s, c) => s + firstYearBonus(c, spend), 0);
   }
   function walletYear1(group, spend = DEFAULT_SPEND) {
-    return walletBonuses(group, spend) + walletRewards(group, spend).total + groupCredits(group, spend, true) - group.reduce((s, c) => s + firstYearFee(c), 0);
+    return walletBonuses(group, spend) + walletRewards(group, spend, true).total + groupCredits(group, spend, true) - group.reduce((s, c) => s + firstYearFee(c), 0);
   }
 
   /*
@@ -1203,7 +1221,7 @@
     OFFER_LOG, PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
     bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName, cardArt,
     AS_OF, ICONS, icon, CATEGORIES, BENEFITS, PERKS, CREDIT_TIERS, REWARD_TYPES, CARDS, DEFAULT_SPEND,
-    usd, bonusValue, bonusReachable, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
+    usd, bonusValue, bonusReachable, bonusCounts, firstYearBonus, earnRate, introAprText, offerNotes, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
     midSentence, yearlyRewards, firstYearValue, ongoingValue, topEarn, matches, highlights,
     issuerUrl: (c) => c.url || ISSUER_URLS[c.issuer],
     issuerRule: (c) => ISSUER_RULES[c.issuer],

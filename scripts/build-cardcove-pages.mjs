@@ -48,7 +48,7 @@ const round50 = (n) => Math.round(n / 50) * 50;
 // ---------- value math (the app's defaults: typical spend, our point values, realistic credits) ----------
 function value(c, spend = DEFAULT_SPEND) {
   return {
-    bonus: CC.bonusValue(c), reachable: CC.bonusReachable(c, spend), rewards: CC.yearlyRewards(c, spend), credits: CC.creditsValue(c),
+    bonus: CC.bonusValue(c, spend), reachable: CC.bonusCounts(c, spend), rewards: CC.yearlyRewards(c, spend), credits: CC.creditsValue(c, spend),
     year1: CC.firstYearValue(c, spend), ongoing: CC.ongoingValue(c, spend),
   };
 }
@@ -347,7 +347,7 @@ function cardPage(c) {
         <div><span>Net value · year 1</span><b class="lime">${usd(v.year1)}</b></div>
         <div><span>Net value · each year after</span><b>${usd(v.ongoing)}</b></div>
       </div>
-      ${c.offerNote ? `<p class="note">${esc(c.offerNote)}</p>` : ""}
+      ${CC.offerNotes(c).map((n) => `<p class="note">${esc(n)}</p>`).join("")}
       ${v.bonus && !v.reachable ? `<p class="note">The bonus needs about ${usd(CC.bonusMonthly(c))} a month of spending, more than the typical ${usd(TOTAL)}, so it isn't counted in the year-one value above.</p>` : ""}
       <a class="cta" href="${appLink(DEFAULT_SPEND, { card: c.id })}">${CC.icon("sliders")} Calculate it with your own spending</a>
 

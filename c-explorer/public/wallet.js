@@ -64,7 +64,7 @@
       if (state.pv === "cash") f = (c.rewardType === "points" ? 1 : c.pointValue * 0.6) / c.pointValue;
       if (state.pv === "optimistic") f = 1.35;
     }
-    const credits = c.credits.map((x) => ({ ...x, value: state.creditMode === "none" ? 0 : state.creditMode === "full" ? x.amount : x.value }));
+    const credits = c.credits.map((x) => ({ ...x, value: x.excluded || state.creditMode === "none" ? 0 : state.creditMode === "full" ? x.amount : x.value }));
     const bonus = c.bonus.value != null ? { ...c.bonus, value: c.bonus.value * f } : c.bonus;
     return { ...c, pointValue: c.pointValue * f, credits, bonus };
   }
@@ -174,7 +174,7 @@
     const { html } = cheatSheet(g, sp, keep);
     const pools = poolLines(g);
     const vsSingle = single && res.cards.length > 1 && !keep.length ? ongoing - single.score : null;
-    const missed = res.cards.filter((c) => CC.bonusValue(c) > 0 && !CC.bonusReachable(c, sp));
+    const missed = res.cards.filter((c) => CC.bonusValue(c, sp) > 0 && !CC.bonusCounts(c, sp));
     const head = `
       <div class="setup-head">
         <div class="setup-cards">${res.cards.map((c) => `<a href="/cards/${c.id}/" class="setup-card">${chip(c, "md")}<span><b>${esc(CC.fullName(c))}</b><small>${c.annualFee ? usd(c.annualFee) + " fee" : "No annual fee"}</small></span></a>`).join("")}
