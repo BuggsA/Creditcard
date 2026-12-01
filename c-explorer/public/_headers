@@ -1,5 +1,6 @@
 # Cache rules for Cloudflare static assets. Fonts never change under the same name; images rarely do.
-# CSS and JS keep their names across releases, so browsers re-check them after an hour.
+# CSS and JS keep their names, but every page links them with ?v=<content hash> (added by
+# scripts/build-cardcove-pages.mjs), so a release never mixes new HTML with cached old CSS/JS.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /og/*

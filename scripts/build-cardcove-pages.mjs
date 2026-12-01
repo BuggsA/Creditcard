@@ -10,6 +10,7 @@
 // Run from the repo root after editing card data:  node scripts/build-cardcove-pages.mjs
 // Absolute URLs are written as {{SITE}}; the Worker (c-explorer/src/worker.js) fills in the origin.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import vm from "node:vm";
 
 const ROOT = "c-explorer/public";
@@ -1101,7 +1102,16 @@ function privacyPage() {
 }
 
 // ---------- write everything ----------
-const write = (dir, html) => { mkdirSync(`${ROOT}/${dir}`, { recursive: true }); writeFileSync(`${ROOT}/${dir}/index.html`, html); };
+// CSS and JS keep their names across releases, so every link to them carries a hash of the file
+// (/base.css?v=1a2b3c4d5e). A release changes the URL of any file it changes, so a browser can't
+// pair new HTML with a stylesheet or script it cached before the release.
+const assetHash = new Map();
+const hashOf = (file) => {
+  if (!assetHash.has(file)) assetHash.set(file, existsSync(`${ROOT}/${file}`) ? createHash("sha256").update(readFileSync(`${ROOT}/${file}`)).digest("hex").slice(0, 10) : null);
+  return assetHash.get(file);
+};
+const versioned = (html) => html.replace(/\b(href|src)="\/([\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"/g, (m, attr, file) => (hashOf(file) ? `${attr}="/${file}?v=${hashOf(file)}"` : m));
+const write = (dir, html) => { mkdirSync(`${ROOT}/${dir}`, { recursive: true }); writeFileSync(`${ROOT}/${dir}/index.html`, versioned(html)); };
 for (const dir of ["cards", "best", "about", "privacy", "compare", "wallet", "stories", "offers", "issuers"]) if (existsSync(`${ROOT}/${dir}`)) rmSync(`${ROOT}/${dir}`, { recursive: true });
 for (const c of CARDS) write(`cards/${c.id}`, cardPage(c));
 for (const l of LIST) write(`best/${l.slug}`, listPage(l));
@@ -1148,8 +1158,10 @@ const links = `<!-- seo:links -->
         <div><h2>CardCove</h2><a href="/wallet/">Wallet builder</a>${STORIES.map((s) => `<a href="/stories/${s.slug}/">${esc(s.title)}</a>`).join("")}<a href="/about/">About &amp; how we rank</a><a href="/privacy/">Privacy</a></div>
       </section>
       <!-- /seo:links -->`;
-writeFileSync(`${ROOT}/calculator/index.html`, index
+writeFileSync(`${ROOT}/calculator/index.html`, versioned(index)
   .replace(/<!-- seo:links -->[\s\S]*?<!-- \/seo:links -->/, links)
   .replace(/\b\d+ popular credit cards\b/g, `${CARDS.length} popular credit cards`)
   .replace(/<span>\d+ cards<\/span>/, `<span>${CARDS.length} cards</span>`));
+// The 404 page is hand-written; keep its asset links versioned too.
+writeFileSync(`${ROOT}/404.html`, versioned(readFileSync(`${ROOT}/404.html`, "utf8")));
 console.log(`wrote ${CARDS.length} card pages, ${LIST.length} best-for pages, ${PAIRS.length} comparisons, wallet builder, ${STORIES.length} stories, sitemap (${urls.length} URLs), robots.txt`);
