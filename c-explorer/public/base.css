@@ -132,12 +132,40 @@ body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font
 .theme-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-1); color: var(--muted); cursor: pointer; flex: none; padding: 0; }
 .theme-btn:hover { color: var(--text); border-color: var(--line-2); }
 .theme-btn svg { width: 18px; height: 18px; }
-.theme-btn .moon { display: none; }
-:root[data-theme="light"] .theme-btn .sun { display: none; }
-:root[data-theme="light"] .theme-btn .moon { display: block; }
+/* The toggle is a tiny cove: by day a lime sun over the water; at night it sets below the
+   waterline while a crescent moon rises and two stars blink on. It shows the current theme. */
+.theme-btn .cove { width: 24px; height: 24px; overflow: visible; }
+.cove .cv-sun, .cove .cv-moon { transition: transform .7s cubic-bezier(.55, 0, .25, 1), opacity .5s; }
+.cove .cv-disc { fill: var(--fill); stroke: var(--lime); stroke-width: 1.3; }
+.cove .cv-rays { stroke: var(--lime); }
+.cove .cv-crescent { fill: currentColor; stroke: none; }
+.cove .cv-star { fill: var(--lime); stroke: none; transition: opacity .4s .45s; }
+.cove .cv-wave { transition: transform .9s ease-in-out; }
+.cove .cv-glint { stroke: var(--text); opacity: .5; transition: stroke .5s, opacity .5s; }
+/* Night (dark theme): the sun is below the water, the moon is up. */
+.cove .cv-sun { transform: translateY(15px); }
+.cove .cv-moon { transform: none; transition-delay: .2s; }
+/* Day (light theme). */
+:root[data-theme="light"] .cove .cv-sun { transform: none; transition-delay: .2s; }
+:root[data-theme="light"] .cove .cv-moon { transform: translateY(15px); transition-delay: 0s; }
+:root[data-theme="light"] .cove .cv-star { opacity: 0; transition-delay: 0s; }
+:root[data-theme="light"] .cove .cv-glint { stroke: var(--series); opacity: 1; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .theme-btn .sun { display: none; }
-  :root:not([data-theme="dark"]) .theme-btn .moon { display: block; }
+  :root:not([data-theme="dark"]) .cove .cv-sun { transform: none; transition-delay: .2s; }
+  :root:not([data-theme="dark"]) .cove .cv-moon { transform: translateY(15px); transition-delay: 0s; }
+  :root:not([data-theme="dark"]) .cove .cv-star { opacity: 0; transition-delay: 0s; }
+  :root:not([data-theme="dark"]) .cove .cv-glint { stroke: var(--series); opacity: 1; }
+}
+/* The water moves a little when you reach for it; the stars twinkle at night. */
+.theme-btn:hover .cove .w1 { transform: translateX(-1.8px); }
+.theme-btn:hover .cove .w2 { transform: translateX(1.5px); }
+@keyframes cove-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.cove .cv-star.s1 { animation: cove-twinkle 3.2s ease-in-out infinite; }
+.cove .cv-star.s2 { animation: cove-twinkle 2.6s ease-in-out .8s infinite; }
+:root[data-theme="light"] .cove .cv-star { animation: none; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cove .cv-star { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cove .cv-sun, .cove .cv-moon, .cove .cv-star, .cove .cv-wave, .cove .cv-glint { transition: none; animation: none; }
 }
 
 /* ---------- Cove contours: the brand's background motif ---------- */
