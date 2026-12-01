@@ -30,7 +30,8 @@ const peersOf = (c) => (c.business ? BUSINESS : PERSONAL);
 // Google shows roughly the first 60 characters of a title: use the longest variant that fits.
 const fit = (...variants) => variants.find((t) => t.length <= 62) || variants[variants.length - 1];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const chip = (c, cls = "sm") => `<span class="chip ${cls}" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})"></span>`;
+// Card art: "sm" (lists) → xs art, "md" → md, "" (page heroes) → large tilted art.
+const chip = (c, cls = "sm") => CC.cardArt(c, cls === "sm" ? "xs" : cls === "md" ? "md" : "lg", cls === "" ? "tilt" : "");
 const appLink = (spend, extra = {}) => {
   const p = new URLSearchParams({ s: CATS.map((k) => Math.round(spend[k] || 0)).join("."), ...extra });
   return "/#" + p.toString();
@@ -166,6 +167,7 @@ const pairSlug = ([a, b]) => `${a}-vs-${b}`;
 const pairsFor = (c) => PAIRS.filter((p) => p.includes(c.id));
 
 // ---------- page shell ----------
+const THEME_BTN = `<button class="theme-btn" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>`;
 const NAV = [["/", "Calculator"], ["/wallet/", "Wallet builder"], ["/compare/", "Compare"], ["/best/", "Best cards"], ["/stories/", "Stories"]];
 function page({ path, title, description, image = "/og/default.png", imageAlt = "CardCove ranks credit cards by what they're worth for your spending", jsonld, body, section = "", wide = false, scripts = [], ogType = "article", modified = UPDATED_ISO }) {
   // Every page is also described as a WebPage that belongs to the CardCove site, with its update date.
@@ -183,7 +185,8 @@ function page({ path, title, description, image = "/og/default.png", imageAlt = 
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="{{SITE}}${path}" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#081014" />
+  <script>try{var t=localStorage.getItem("cc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta property="og:type" content="${ogType}" />
   <meta property="og:site_name" content="CardCove" />
   <meta property="og:title" content="${esc(title)}" />
@@ -206,14 +209,17 @@ function page({ path, title, description, image = "/og/default.png", imageAlt = 
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
   <link rel="stylesheet" href="/page.css" />
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/">${CC.icon("brandmark", "glyph")} CardCove</a>
+    <a class="brand" href="/">${CC.icon("brandmark", "glyph")} <b>Card<i>Cove</i></b></a>
     <nav class="sitenav" aria-label="CardCove">${nav}</nav>
+    <span class="top-sp"></span>
+    ${THEME_BTN}
     <a class="cta-top" href="/">${CC.icon("sliders")} <span class="label-long">Try it with your spending</span><span class="label-short">Try it</span></a>
   </header>
   <nav class="mnav" aria-label="CardCove sections">${nav}</nav>
@@ -225,7 +231,7 @@ ${body}
     <p>Offers checked ${esc(CC.AS_OF)}${UPDATED !== CC.AS_OF ? ` (newest cards ${esc(UPDATED)})` : ""}. Terms change often and many vary by applicant — always confirm with the issuer before applying. Values are estimates using our point valuations and a realistic share of each card's credits. CardCove never checks your credit. Not financial advice.</p>
     <p class="links"><a href="/wallet/">Wallet builder</a> · <a href="/compare/">Compare cards</a> · <a href="/stories/">Stories</a> · <a href="/about/">About &amp; how we rank</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
-${scripts.map((s) => `  <script src="${s}"></script>`).join("\n")}
+${[...scripts, "/theme.js"].map((s) => `  <script src="${s}"></script>`).join("\n")}
 </body>
 </html>
 `;
@@ -324,14 +330,14 @@ function cardPage(c) {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <a href="/best/">Cards</a> › <span>${esc(name)}</span></nav>
     <article>
-      <div class="hero">
-        ${chip(c, "")}
-        <div>
+      <div class="chero contours">
+        <div class="chero-copy">
           <p class="eyebrow">${c.business ? "Business card · " : ""}${esc(c.issuer)} · ${REWARD_TYPES[c.rewardType]} · ${esc(c.network)}</p>
-          <h1>${esc(name)}: what it's really worth</h1>
+          <h1 class="display">${esc(name)}: what it's <em>really</em> worth</h1>
+          <p class="lead">The ${esc(name)} has a ${feeLine}. For a typical household spending ${usd(TOTAL)} a month, it's worth about <b>${usd(v.year1)}</b> in year one and <b>${usd(v.ongoing)}</b> each year after.</p>
         </div>
+        <div class="chero-art">${CC.cardArt(c, "lg", "tilt")}</div>
       </div>
-      <p class="lead">The ${esc(name)} has a ${feeLine}. For a typical household spending ${usd(TOTAL)} a month, it's worth about <b>${usd(v.year1)}</b> in year one and <b>${usd(v.ongoing)}</b> each year after.</p>
       <div class="stats">
         <div><span>Annual fee</span><b>${usd(c.annualFee)}</b>${c.firstYearFee === 0 && c.annualFee ? "<small>$0 the first year</small>" : ""}</div>
         <div><span>Sign-up bonus</span><b>${CC.bonusValue(c) ? usd(CC.bonusValue(c)) : "None"}</b>${c.bonus.amount ? `<small>${esc(CC.bonusLabel(c))} ${CC.bonusTerms(c, true)}</small>` : ""}</div>
@@ -403,7 +409,7 @@ function listPage(l) {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <a href="/best/">Best cards</a> › <span>${esc(l.short)}</span></nav>
     <article>
-      <h1>${esc(l.title)}</h1>
+      <h1 class="display">${esc(l.title)}</h1>
       <p class="lead">${esc(l.intro)}</p>
       <p class="small">Based on ${usd(total)}/month spending: ${CATS.filter((k) => l.spend[k]).map((k) => `${lc(k)} ${usd(l.spend[k])}`).join(", ")}.</p>
       <a class="cta" href="${appLink(l.spend)}">${CC.icon("sliders")} Rerun this ranking with your spending</a>
@@ -439,7 +445,7 @@ function bestIndexPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Best cards</span></nav>
     <article>
-      <h1>Best credit cards of ${YEAR}, by what you need</h1>
+      <h1 class="display">Best credit cards of ${YEAR}, <em>by what you need</em></h1>
       <p class="lead">Every ranking below is worked out from each card's real terms and a stated spending pattern — no issuer pays to be listed. Open any one in the calculator to rerun it with your own spending.</p>
       <div class="bestgrid">
         ${LIST.map((l) => { const [first, second] = listRows(l); return `<a href="/best/${l.slug}/" class="bestcell">
@@ -527,12 +533,10 @@ function comparePage(pair) {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <a href="/compare/">Compare</a> › <span>${esc(A.name)} vs ${esc(B.name)}</span></nav>
     <article>
-      <div class="vshero">
-        <a href="/cards/${A.id}/">${chip(A, "")}<span>${esc(nA)}</span></a>
-        <b class="vs">vs</b>
-        <a href="/cards/${B.id}/">${chip(B, "")}<span>${esc(nB)}</span></a>
+      <div class="vshero contours">
+        <div class="vs-art"><a href="/cards/${A.id}/" aria-label="${esc(nA)}">${CC.cardArt(A, "lg", "tilt")}</a><b class="vs">vs</b><a href="/cards/${B.id}/" aria-label="${esc(nB)}">${CC.cardArt(B, "lg", "tilt-r")}</a></div>
       </div>
-      <h1>${esc(A.name)} vs ${esc(B.name)}: which is worth more?</h1>
+      <h1 class="display">${esc(A.name)} <em>vs</em> ${esc(B.name)}: which is worth more?</h1>
       <p class="lead">${verdictLead}</p>
       <div class="stats two">
         ${[A, B].map((c) => { const v = c === A ? vA : vB; return `<div class="${c === onWin ? "won" : ""}"><span>${esc(c.name)}</span><b class="${c === onWin ? "lime" : ""}">${usd(v.ongoing)}<small> /yr after year one</small></b><small>${usd(v.year1)} in year one · ${usd(c.annualFee)} fee</small></div>`; }).join("")}
@@ -585,7 +589,7 @@ function compareIndexPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Compare</span></nav>
     <article>
-      <h1>Compare credit cards head to head</h1>
+      <h1 class="display">Compare credit cards <em>head to head</em></h1>
       <p class="lead">Pick any two cards to see which is worth more for your spending, where each one earns more, and what spending would flip the result.</p>
       <form class="picker" id="cmp-form">
         <label><span>First card</span><select id="cmp-a" required><option value="">Choose a card…</option>${CARDS.map(opt).join("")}</select></label>
@@ -605,7 +609,7 @@ function compareIndexPage() {
 function walletPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Wallet builder</span></nav>
-    <h1>Build your wallet</h1>
+    <h1 class="display">Build your <em>wallet</em></h1>
     <p class="lead">The best one to four credit cards to carry together for your spending — and exactly which card to use for what. Cards you already have stay in, and points that can be pooled (like Chase Freedom into Sapphire) are counted at their pooled value.</p>
     <div class="wlayout">
       <aside class="wpanel" aria-label="Your spending and limits">
@@ -693,7 +697,7 @@ function feeLineStory() {
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <a href="/stories/">Stories</a> › <span>The fee line</span></nav>
     <article class="story">
       <p class="eyebrow">Story · ${esc(UPDATED)}</p>
-      <h1>The fee line: how much you have to spend before an annual fee pays off</h1>
+      <h1 class="display">The fee line: how much you have to spend before an annual fee <em>pays off</em></h1>
       <p class="lead">Every annual-fee card promises to be worth it. We worked out, for each of ${rows.length} personal cards, the monthly spending at which it starts earning more each year than simply carrying the best no-fee card — once with a realistic share of its credits, once with none.</p>
       <section class="stands"><h2>What we found</h2><ul>${findings.map((f) => `<li>${f}</li>`).join("")}</ul></section>
       ${chart}
@@ -748,7 +752,7 @@ function creditsStory() {
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <a href="/stories/">Stories</a> › <span>The credits gap</span></nav>
     <article class="story">
       <p class="eyebrow">Story · ${esc(UPDATED)}</p>
-      <h1>The credits gap: what premium cards advertise vs. what people use</h1>
+      <h1 class="display">The credits gap: what premium cards advertise vs. what people <em>use</em></h1>
       <p class="lead">Premium cards justify big fees with long lists of credits. We compared the advertised value of every card's credits with the share we think most cardholders actually get, and with the fee itself.</p>
       <section class="stands"><h2>What we found</h2><ul>${findings.map((f) => `<li>${f}</li>`).join("")}</ul></section>
       ${chart}
@@ -772,7 +776,7 @@ function storiesIndexPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Stories</span></nav>
     <article>
-      <h1>Stories</h1>
+      <h1 class="display">Stories</h1>
       <p class="lead">What the numbers behind ${CARDS.length} credit cards say when you line them all up. Charts are free to share with a link back.</p>
       <div class="storylist">${STORIES.map((s) => `<a href="/stories/${s.slug}/"><img src="${s.image}" alt="" loading="lazy" width="1200" height="630" /><span><small>${esc(s.date)}</small><b>${esc(s.title)}</b><span>${esc(s.dek)}</span></span></a>`).join("")}</div>
     </article>`;
@@ -786,7 +790,7 @@ function aboutPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>About</span></nav>
     <article>
-      <h1>About CardCove and how we rank cards</h1>
+      <h1 class="display">About CardCove and how we rank cards</h1>
       <p class="lead">CardCove is a free calculator that shows what ${CARDS.length} popular U.S. credit cards are worth for your own spending, in dollars. It never asks for personal details and never checks your credit.</p>
 
       <h2>How we work out a card's value</h2>
@@ -818,7 +822,7 @@ function privacyPage() {
   const body = `
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">CardCove</a> › <span>Privacy</span></nav>
     <article>
-      <h1>Privacy</h1>
+      <h1 class="display">Privacy</h1>
       <p class="lead">CardCove has no accounts, no ads and no tracking cookies. The spending you enter stays in your browser.</p>
       <h2>What's stored, and where</h2>
       <ul class="list">
@@ -881,5 +885,6 @@ const links = `<!-- seo:links -->
       <!-- /seo:links -->`;
 writeFileSync(`${ROOT}/index.html`, index
   .replace(/<!-- seo:links -->[\s\S]*?<!-- \/seo:links -->/, links)
-  .replace(/\b\d+ popular credit cards\b/g, `${CARDS.length} popular credit cards`));
+  .replace(/\b\d+ popular credit cards\b/g, `${CARDS.length} popular credit cards`)
+  .replace(/<span>\d+ cards<\/span>/, `<span>${CARDS.length} cards</span>`));
 console.log(`wrote ${CARDS.length} card pages, ${LIST.length} best-for pages, ${PAIRS.length} comparisons, wallet builder, ${STORIES.length} stories, sitemap (${urls.length} URLs), robots.txt`);

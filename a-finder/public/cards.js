@@ -1112,13 +1112,31 @@
     return { rank: 1 + peers.filter((x) => f(x, spend) > mine).length, of: peers.length };
   }
 
+  /*
+   * Card art: a small illustration of the card in its colors (chip, issuer, name, network).
+   * size: "xs" (table rows, chips), "sm", "md", "lg" (page heroes). Text scales with the card
+   * (container query units), and light cards get dark ink.
+   */
+  const NETWORK_MARK = { Visa: "VISA", Mastercard: "mastercard", Amex: "AMEX", Discover: "DISCOVER", "Visa/Mastercard": "VISA" };
+  function luminance(hex) {
+    const n = parseInt(hex.slice(1), 16), ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function cardArt(c, size = "sm", extra = "") {
+    const light = (luminance(c.colors[0]) + luminance(c.colors[1])) / 2 > 0.32;
+    const net = NETWORK_MARK[c.network] || "";
+    const issuer = c.issuer === "Goldman Sachs" ? "Apple" : c.issuer;
+    const words = size === "xs" ? "" : `<b class="ca-iss">${issuer}</b><span class="ca-name">${c.name}</span><span class="ca-net ${c.network === "Mastercard" ? "mc" : ""}">${c.network === "Mastercard" ? "<i></i><i></i>" : net}</span>`;
+    return `<span class="cardart ${size} ${light ? "ink-dark" : ""} ${extra}" style="--c1:${c.colors[0]};--c2:${c.colors[1]}" aria-hidden="true"><i class="ca-chip"></i>${words}</span>`;
+  }
+
   // Full display name ("Chase Sapphire Preferred", but "Delta SkyMiles Gold", not "American Express Delta…").
   const COBRANDS = ["Marriott", "Hilton", "World of Hyatt", "Delta", "United", "Discover", "Costco", "IHG", "Southwest", "Amazon", "Apple", "Bilt"];
   const fullName = (c) => (COBRANDS.some((b) => c.name.startsWith(b)) || c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
 
   window.CC = {
     PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
-    bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName,
+    bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName, cardArt,
     AS_OF, ICONS, icon, CATEGORIES, BENEFITS, PERKS, CREDIT_TIERS, REWARD_TYPES, CARDS, DEFAULT_SPEND,
     usd, bonusValue, bonusReachable, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
     midSentence, yearlyRewards, firstYearValue, ongoingValue, topEarn, matches, highlights,

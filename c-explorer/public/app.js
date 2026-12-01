@@ -252,6 +252,7 @@
     document.querySelectorAll("[data-cat],[data-num]").forEach((el) => {
       if (el !== skip) el.value = state.spend[el.dataset.cat || el.dataset.num];
     });
+    fillRanges();
     const total = Object.values(state.spend).reduce((a, b) => a + b, 0);
     $("#total").textContent = usd(total) + "/mo";
     document.querySelectorAll("[data-p]").forEach((b) => b.classList.toggle("on", JSON.stringify(PRESETS[b.dataset.p]) === JSON.stringify(state.spend)));
@@ -273,6 +274,13 @@
     $("#horizon").value = state.horizon;
     $("#pv").value = state.pv;
     $("#creditmode").value = state.creditMode;
+  }
+  // Range sliders show their filled part (CSS reads --p).
+  function fillRanges() {
+    document.querySelectorAll('input[type="range"]').forEach((el) => {
+      const max = +el.max || 100, min = +el.min || 0;
+      el.style.setProperty("--p", `${Math.min(100, ((+el.value - min) / (max - min)) * 100)}%`);
+    });
   }
   // Phones get the native share sheet; desktops copy the link. `btn` shows a "Copied" confirmation.
   async function shareLink({ url, title, text }, btn) {
@@ -368,7 +376,7 @@
         return `
         <tr class="row ${state.open === c.id ? "open" : ""}" data-id="${c.id}">
           <td class="c-sel"><input type="checkbox" data-sel="${c.id}" ${state.selected.includes(c.id) ? "checked" : ""} aria-label="Compare ${esc(c.name)}"/></td>
-          <td><div class="cname"><span class="rank">${i + 1}</span><span class="chipart" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})"></span><span><b>${esc(c.name)}${r.blocked524 ? `<span class="flag warn" title="You've opened 5+ cards in 24 months — Chase usually declines">5/24</span>` : ""}</b><small>${esc(c.issuer)}<span class="rtype"> · ${REWARD_TYPES[c.rewardType]}</span><span class="flag net">${c.network}</span>${c.business ? `<span class="flag net" title="Small-business card">Business</span>` : ""}</small><span class="mline"><span>Bonus <b>${r.bonus ? usd(r.bonus) : "—"}</b></span><span>Yr 2+ <b>${usd(r.ongoing)}</b>${beatsNoFee(r) ? " ▲" : ""}</span></span>${bar.replace('class="bar"', 'class="bar mbar"')}</span></div></td>
+          <td><div class="cname"><span class="rank">${i + 1}</span>${CC.cardArt(c, "xs")}<span><b>${esc(c.name)}${r.blocked524 ? `<span class="flag warn" title="You've opened 5+ cards in 24 months — Chase usually declines">5/24</span>` : ""}</b><small>${esc(c.issuer)}<span class="rtype"> · ${REWARD_TYPES[c.rewardType]}</span><span class="flag net">${c.network}</span>${c.business ? `<span class="flag net" title="Small-business card">Business</span>` : ""}</small><span class="mline"><span>Bonus <b>${r.bonus ? usd(r.bonus) : "—"}</b></span><span>Yr 2+ <b>${usd(r.ongoing)}</b>${beatsNoFee(r) ? " ▲" : ""}</span></span>${bar.replace('class="bar"', 'class="bar mbar"')}</span></div></td>
           <td class="num ${r.fee ? "" : "zero"}">${r.fee ? usd(r.fee) : "$0"}${c.firstYearFee === 0 && r.fee ? `<small class="yr1">$0 yr 1</small>` : ""}</td>
           <td class="num ${r.bonus ? "" : "zero"}"${r.missedBonus ? ` title="Needs ${usd(CC.bonusMonthly(c))}/mo of spending — more than yours"` : ""}>${r.bonus ? usd(r.bonus) : r.missedBonus ? `<s>${usd(CC.bonusValue(r.a))}</s>` : "—"}</td>
           <td class="num">${usd(r.rewards)}</td>
@@ -400,7 +408,7 @@
     const tile = (label, r, val, sub, cls = "") => `
       <button class="pick ${cls}" data-open="${r.c.id}">
         <span class="pk-label">${label}</span>
-        <span class="pk-card"><span class="chipart" style="background:linear-gradient(135deg,${r.c.colors[0]},${r.c.colors[1]})"></span><b>${esc(r.c.name)}</b></span>
+        <span class="pk-card">${CC.cardArt(r.c, "xs")}<b>${esc(r.c.name)}</b></span>
         <span class="pk-val mono">${val}</span>
         <span class="pk-sub">${sub}</span>
       </button>`;
@@ -432,7 +440,7 @@
     return `
       <a class="pick pair" href="${href}">
         <span class="pk-label">${keep.length ? "Best 2 cards to add" : "Best 2-card setup"}</span>
-        <span class="pk-card">${top.cards.map((c) => `<span class="chipart" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})"></span>`).join("")}<b>${top.cards.map((c) => esc(c.name)).join(" + ")}</b></span>
+        <span class="pk-card">${top.cards.map((c) => `${CC.cardArt(c, "xs")}`).join("")}<b>${top.cards.map((c) => esc(c.name)).join(" + ")}</b></span>
         <span class="pk-val mono">${usd(gain)}<small>/yr</small></span>
         <span class="pk-sub">${uses.join(" · ")}${pooled ? " · points pooled" : ""}</span>
         <span class="pk-go">Build my wallet →</span>

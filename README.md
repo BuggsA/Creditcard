@@ -39,6 +39,14 @@ Built around the questions people ask most on card forums (e.g. r/CreditCards' r
 - **Your assumptions** — value points at simple redemptions (≈1¢), our estimate, or transfer partners (≈2¢); count credits at nothing, a realistic share, or full face value.
 - **Share setup** — the URL always encodes your spending, wallet and assumptions, so a link reproduces the exact table.
 
+## CardCove: design
+
+- **Light and dark themes** follow the device setting; the sun/moon button stores a choice (`cc-theme` in local storage, applied in each page's head before it paints). All colors are tokens in `c-explorer/public/base.css` — edit them there, not in `styles.css` (calculator) or `page.css` (guide pages).
+- **Type:** Fraunces (serif) for headlines, with the key word in italic; Space Grotesk for the interface; JetBrains Mono for numbers.
+- **Card art:** `CC.cardArt(card, size)` in `shared/cards.js` draws each card in its own colors (chip, issuer, name, network) at `xs`/`sm`/`md`/`lg`/`xl`; text scales with the card and light cards get dark ink.
+- **Cove contours:** the topographic lines behind heroes (`class="contours"`, drawn from `icons/contours.svg`) are the brand's background motif.
+- Share images use the same tokens, card art and type (always the dark theme).
+
 ## CardCove: search & sharing
 
 CardCove is built to be found in search and to look good when shared:

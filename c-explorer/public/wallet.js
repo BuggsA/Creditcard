@@ -8,7 +8,7 @@
   const CATS = Object.keys(CATEGORIES);
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const chip = (c, cls = "") => `<span class="chip sm ${cls}" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})"></span>`;
+  const chip = (c, cls = "") => CC.cardArt(c, cls === "md" ? "md" : "xs");
 
   // ---------- state (shared with the calculator) ----------
   const state = { spend: { ...DEFAULT_SPEND }, wallet: [], pv: "typical", creditMode: "realistic", superstore: 0, k: 2, goal: "ongoing", maxFee: -1, biz: false, n524: 0 };
