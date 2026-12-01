@@ -168,7 +168,7 @@ details.psec { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px sol
 details.psec summary { display: flex; align-items: baseline; gap: 8px; cursor: pointer; list-style: none; padding: 4px 0; }
 details.psec summary::-webkit-details-marker { display: none; }
 details.psec summary h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
-details.psec summary .count { font-size: 11px; color: var(--muted); opacity: .7; }
+details.psec summary .count { font-size: 11px; color: var(--muted); }
 details.psec summary::after { content: ""; margin-left: auto; width: 12px; height: 12px; align-self: center; background: var(--muted); -webkit-mask: var(--mk-plus) center / contain no-repeat; mask: var(--mk-plus) center / contain no-repeat; }
 details.psec[open] summary::after { -webkit-mask-image: var(--mk-minus); mask-image: var(--mk-minus); }
 details.psec[open] summary { margin-bottom: 10px; }
@@ -496,3 +496,39 @@ body:not(.ready) .table-wrap { min-height: 1600px; }
 .picks:empty { min-height: 168px; }
 .summary:empty { min-height: 20px; }
 @media (max-width: 900px) { .picks:empty { min-height: 190px; } }
+
+/* Ledger identity: a working financial document, not a grid of promotional tiles. */
+.hero h1.display { font-size: clamp(32px,3.9vw,52px); letter-spacing: -.035em; }
+.panel { border-right-color: var(--line-2); }
+.panel section { border-bottom-color: var(--line-2); }
+.ph h2, details.psec summary h2 { font-size: 14px; }
+.presets button, .facet { border-radius: 4px; }
+.pick { border-radius: 4px; }
+.pick.lead { background: var(--glow); box-shadow: inset 0 3px 0 var(--fill); }
+.pk-val { letter-spacing: -.045em; }
+.table-wrap { border-top: 2px solid var(--line-2); border-radius: 4px; }
+.grid td.num, .grid .net, .mono { font-variant-numeric: lining-nums; }
+.grid th { border-bottom-color: var(--line-2); }
+.btn-share { border-radius: 5px; }
+
+/* Scenario pin: meaningful feedback without gamification or extra math. */
+.scenario[hidden], .scenario [hidden] { display: none !important; }
+.scenario { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px 20px; padding: 16px 0; margin: 0 0 20px; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.scenario h2 { margin: 0 0 3px; font: 600 23px/1.15 var(--serif); letter-spacing: -.02em; }
+.scenario p { margin: 0; color: var(--muted); font-size: 13px; }
+.scenario-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.scenario-actions button { min-height: 38px; background: var(--bg-1); color: var(--text); border: 1px solid var(--line-2); border-radius: 4px; padding: 7px 12px; font-weight: 600; font-size: 13px; }
+.scenario-actions button:not(:disabled):hover { background: var(--bg-2); border-color: var(--lime); }
+.scenario-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.scenario-results { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; border: 1px solid var(--line); background: var(--bg-1); border-radius: 4px; }
+.scenario-results > div { display: grid; align-content: start; gap: 6px; padding: 12px; min-width: 0; border-right: 1px solid var(--line); }
+.scenario-results > div:last-child { border-right: 0; }
+.scenario-results span { font-size: 12px; color: var(--muted); }
+.scenario-results b { font-size: clamp(20px,2.8vw,32px); font-weight: 700; line-height: 1.1; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.scenario-results small { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.scenario-delta { background: var(--glow); }
+.scenario-delta b.positive { color: var(--lime); }
+.scenario-delta b.negative { color: var(--bad); }
+.scenario-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media(max-width:600px) { .scenario { grid-template-columns: minmax(0,1fr); gap: 10px; } .scenario-actions button { min-height: 44px; } .scenario-results { grid-template-columns: repeat(2,minmax(0,1fr)); } .scenario-results > div:nth-child(2) { border-right: 0; } .scenario-results .scenario-delta { grid-column: 1/-1; border-top: 1px solid var(--line); } }
+@media(prefers-reduced-motion:reduce) { .scenario *, .pick, .grid tr.row { transition: none !important; animation: none !important; } }

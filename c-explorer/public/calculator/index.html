@@ -105,6 +105,16 @@
       </section>
       <button class="setbar" id="setbar" aria-controls="panel"></button>
       <div class="picks" id="picks" aria-label="Your picks"></div>
+      <section class="scenario" id="scenario" aria-labelledby="scenario-title" hidden>
+        <div class="scenario-copy"><h2 id="scenario-title">What if?</h2><p id="scenario-help">Pin your current result, then change your spending, filters or assumptions to see the difference.</p></div>
+        <div class="scenario-actions"><button type="button" id="scenario-pin">Pin this scenario</button><button type="button" id="scenario-clear" hidden>Clear</button></div>
+        <div class="scenario-results" id="scenario-results" hidden>
+          <div><span>Before</span><b id="scenario-before"></b><small id="scenario-before-meta"></small></div>
+          <div><span>Now</span><b id="scenario-now"></b><small id="scenario-now-meta"></small></div>
+          <div class="scenario-delta"><span>Change in top estimate</span><b id="scenario-delta"></b><small id="scenario-delta-meta"></small></div>
+        </div>
+        <p class="scenario-sr" role="status" id="scenario-status"></p>
+      </section>
       <div class="toolbar">
         <input type="search" id="q" placeholder="Filter by name, issuer or perk…" aria-label="Filter cards" />
         <div class="legend">
