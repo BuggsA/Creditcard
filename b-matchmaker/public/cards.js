@@ -23,44 +23,51 @@
   };
 
   /*
-   * Line icons (24×24, drawn with the current text color) used instead of emoji.
-   * CC.icon("name") returns an inline <svg>; style size/color with the .i class.
+   * CardCove's own icon set (24×24, 1.6 stroke, round caps), drawn for this site. Each icon has one
+   * solid detail (class "a") that CSS tints a lighter shade of the text color, echoing the chip on
+   * the card art. CC.icon("name") returns an inline <svg>; style size/color with the .i class.
    */
   const ICONS = {
-    dining: '<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18"/><path d="M18 21V3c-2.2 1.4-3.5 4-3.5 7.5 0 1.4 1.1 2.5 2.5 2.5h1"/>',
-    groceries: '<path d="M3 4h2.5l2.2 11.2a1.5 1.5 0 0 0 1.5 1.3h8.6a1.5 1.5 0 0 0 1.5-1.2L21 8H6.4"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/>',
-    bed: '<path d="M3 19V5M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>',
-    plane: '<path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5v2l7.5-2.5v4l-2 1.5V22l3.5-1 3.5 1v-1.5l-2-1.5v-4l7.5 2.5z"/>',
-    gas: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6.5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
-    streaming: '<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M8 21h8M10.5 8.4v4.7l4-2.35z"/>',
-    card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
-    gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4.5 6.5 4 6.5 6.5S9 8 12 8zm0 0c1.5-3.5 5.5-4 5.5-1.5S15 8 12 8z"/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-    lounge: '<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3zM5 17v2M19 17v2"/>',
-    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
-    tag: '<path d="M3 11.5v-7A1.5 1.5 0 0 1 4.5 3h7l9.5 9.5-8.5 8.5z"/><circle cx="8" cy="8" r="1.5"/>',
-    percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
-    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-    luggage: '<rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M9 11v5M15 11v5M8 20v1M16 20v1"/>',
-    home: '<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
-    coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
-    gem: '<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M12 21 8.5 9 12 3l3.5 6z"/>',
-    sprout: '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6zm0 2c0-3.5 2.5-5.5 6.5-5.5 0 3.5-2.5 5.5-6.5 5.5z"/>',
-    "check-circle": '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8 5.7-5.8"/>',
-    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-    question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5v.7M12 17h.01"/>',
-    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    dining: '<circle cx="13.5" cy="12.5" r="6.5"/><circle class="a" cx="13.5" cy="12.5" r="2.6"/><path d="M4.5 3.5v6M3 3.5v4a1.5 1.5 0 0 0 3 0v-4M4.5 9.5v11"/>',
+    groceries: '<path d="M5 9h14l-1.15 10.25a1.5 1.5 0 0 1-1.49 1.33H7.64a1.5 1.5 0 0 1-1.49-1.33z"/><path d="M9 9V7.2a3 3 0 0 1 6 0V9"/><circle class="a" cx="12" cy="14.8" r="2.3"/><path d="M12 12.5c.2-.9.8-1.5 1.7-1.7"/>',
+    bed: '<path d="M3 18.5V6.5M3 14h18v4.5M21 14v-2.5a2.5 2.5 0 0 0-2.5-2.5H11v5"/><rect class="a" x="4.8" y="9.6" width="4.6" height="3.2" rx="1.4"/>',
+    plane: '<path d="M2.8 13.6 7 14.8l9.6-5.3c1.3-.7 3-.4 3.4.4.3.7-.3 1.5-1.5 2.1l-9.2 5L5.2 18 4 16.8l2.3-1.2z"/><path d="M10.6 9.3 7.4 7.4l1.5-.7 4.8 1.1"/><circle class="a" cx="17.4" cy="10.9" r="1.1"/>',
+    gas: '<path d="M5 20.5V5.6A1.6 1.6 0 0 1 6.6 4h5.8A1.6 1.6 0 0 1 14 5.6v14.9M3.5 20.5h12M14 9.2h1.6a1.4 1.4 0 0 1 1.4 1.4v4.9a1.25 1.25 0 0 0 2.5 0V8.4L17.2 6"/><rect class="a" x="7" y="6.4" width="5" height="3.6" rx=".9"/>',
+    streaming: '<rect x="3" y="4.8" width="18" height="12.4" rx="2.2"/><path d="M9 20.5h6"/><path class="a" d="M10.4 8.4v5.2l4.4-2.6z"/>',
+    card: '<rect x="2.6" y="5.4" width="18.8" height="13.2" rx="2.2"/><path d="M2.6 9.4h18.8"/><rect class="a" x="5.4" y="12.6" width="4.2" height="3.2" rx=".9"/>',
+    globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/><circle class="a" cx="17.2" cy="7.2" r="1.6"/>',
+    gift: '<rect x="4" y="10.2" width="16" height="10" rx="1.6"/><path d="M3 7.4h18v2.8H3zM12 7.4v12.8"/><path d="M12 7.4C11 4.6 7.2 3.8 7.2 6c0 1 1.4 1.4 4.8 1.4zm0 0c1-2.8 4.8-3.6 4.8-1.4 0 1-1.4 1.4-4.8 1.4z"/><rect class="a" x="10.9" y="10.2" width="2.2" height="10" rx=".6"/>',
+    compass: '<circle cx="12" cy="12" r="8.6"/><path class="a" d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/><circle cx="12" cy="12" r=".6"/>',
+    lounge: '<path d="M6 11V8.6A2.6 2.6 0 0 1 8.6 6h6.8A2.6 2.6 0 0 1 18 8.6V11"/><path d="M4 13.2a2 2 0 0 1 4 0v1.4h8v-1.4a2 2 0 0 1 4 0v4.4H4zM6 17.6v2M18 17.6v2"/><rect class="a" x="8.4" y="12.3" width="7.2" height="2.3" rx="1.1"/>',
+    cash: '<rect x="2.6" y="6" width="18.8" height="12" rx="2"/><circle class="a" cx="12" cy="12" r="2.7"/><path d="M6 9.6v4.8M18 9.6v4.8"/>',
+    tag: '<path d="M3.6 11.7V5a1.4 1.4 0 0 1 1.4-1.4h6.7l8.9 8.9-8.1 8.1z"/><circle class="a" cx="8.1" cy="8.1" r="1.8"/>',
+    percent: '<path d="M18.4 5.6 5.6 18.4"/><circle class="a" cx="7.4" cy="7.4" r="2.5"/><circle cx="16.6" cy="16.6" r="2.5"/>',
+    trend: '<path d="M3 17.6 9 11.6l4 4 7.4-7.4"/><path d="M15 8.2h5.4v5.4"/><circle class="a" cx="9" cy="11.6" r="1.6"/>',
+    luggage: '<rect x="5" y="7" width="14" height="13" rx="2.2"/><path d="M9 7V4.9a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 4.9V7M8 20v1.2M16 20v1.2"/><rect class="a" x="8.4" y="11" width="7.2" height="2.4" rx=".9"/>',
+    home: '<path d="M4 11 12 4.6l8 6.4v8.4a1.1 1.1 0 0 1-1.1 1.1H5.1A1.1 1.1 0 0 1 4 19.4z"/><rect class="a" x="10" y="14" width="4" height="6.5" rx="1"/>',
+    coins: '<ellipse cx="12" cy="6.4" rx="6.8" ry="2.9"/><path d="M5.2 6.4v5.8c0 1.6 3 2.9 6.8 2.9s6.8-1.3 6.8-2.9V6.4M5.2 12.2V18c0 1.6 3 2.9 6.8 2.9s6.8-1.3 6.8-2.9v-5.8"/><ellipse class="a" cx="12" cy="6.4" rx="3.4" ry="1.2"/>',
+    gem: '<path d="M6.2 3.6h11.6l3 5.6-8.8 11.2L3.2 9.2z"/><path d="M3.2 9.2h17.6"/><path class="a" d="M8.6 9.2 12 3.6l3.4 5.6L12 20.4z"/>',
+    sprout: '<path d="M12 21v-9"/><path d="M12 12C12 8 9.1 6 5 6c0 4 3 6 7 6z"/><path class="a" d="M12 14c0-3.5 2.6-5.6 6.6-5.6 0 3.5-2.6 5.6-6.6 5.6z"/>',
+    "check-circle": '<circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.4 2.7 2.7 5-5.2"/><circle class="a" cx="12" cy="12" r="8.6"/>',
+    star: '<path d="m12 3.4 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.8l-5.3 2.8 1-5.9-4.2-4.1 5.9-.8z"/><circle class="a" cx="12" cy="12.2" r="2.2"/>',
+    question: '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1.1.9-1.1 1.5v.6"/><circle class="a" cx="12" cy="16.9" r="1.1"/>',
+    sliders: '<path d="M4 7.2h7.6M16.4 7.2H20M4 16.8h3.6M12.4 16.8H20"/><circle class="a" cx="14" cy="7.2" r="2.4"/><circle class="a" cx="10" cy="16.8" r="2.4"/><circle cx="14" cy="7.2" r="2.4"/><circle cx="10" cy="16.8" r="2.4"/>',
+    heart: '<path d="M12 20s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.6 2.6C19.6 15.4 12 20 12 20z"/><circle class="a" cx="9" cy="10.2" r="1.6"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-    x: '<path d="M6 6l12 12M18 6 6 18"/>',
-    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    check: '<path d="m5 12.6 4.4 4.4L19 7.6"/>',
+    x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    external: '<path d="M13.6 4H20v6.4M20 4l-8.8 8.8"/><path d="M18 14.2V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.8"/>',
+    arrow: '<path d="M4.5 12h14.5M13.4 6.4 19 12l-5.6 5.6"/>',
+    up: '<path class="s" d="M12 6.2 18.2 16H5.8z"/><path d="M12 6.2 18.2 16H5.8z"/>',
+    down: '<path class="s" d="M12 17.8 5.8 8h12.4z"/><path d="M12 17.8 5.8 8h12.4z"/>',
+    new: '<path d="M12 3.6c.6 4.5 3.9 7.8 8.4 8.4-4.5.6-7.8 3.9-8.4 8.4-.6-4.5-3.9-7.8-8.4-8.4 4.5-.6 7.8-3.9 8.4-8.4z"/><circle class="a" cx="12" cy="12" r="2.2"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><circle class="a" cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>',
+    moon: '<path d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/><path class="a" d="M19.6 14.6A8 8 0 1 1 9.4 4.4a6.4 6.4 0 0 0 10.2 10.2z"/>',
     brandmark: '<path d="M19.5 6.2A9 9 0 1 0 19.5 17.8" stroke="currentColor" stroke-width="2.2" fill="none"/><rect x="8.5" y="9" width="9" height="6" rx="1.3" fill="currentColor" stroke="none"/>',
     bars: '<rect x="3" y="13" width="4.5" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="9.75" y="8" width="4.5" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="16.5" y="3" width="4.5" height="18" rx="1" fill="currentColor" stroke="none"/>',
   };
   const icon = (name, cls = "") =>
-    `<svg class="i${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
+    `<svg class="i${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name] || ""}</svg>`;
 
   const BENEFITS = {
     signup_bonus: { label: "Sign-up bonus", icon: "gift", blurb: "Big reward for new cardholders" },
@@ -126,7 +133,7 @@
     "Wells Fargo": "Bonus and intro APR may be withheld if you opened another Wells Fargo card in the last 6 months.",
     Discover: "Cashback Match is for new Discover cardmembers only.",
     "Goldman Sachs": "You apply in the Wallet app on an iPhone and see your offer before accepting it. Chase is set to take over as issuer (expected around 2028); Apple and Chase say nothing changes for cardholders in the meantime.",
-    Bilt: "Issued by Column N.A. and serviced by Cardless. Bilt Cash and rewards on rent and mortgage payments have their own rules — read them on bilt.com.",
+    Bilt: "Issued by Column N.A. and serviced by Cardless. Bilt Cash and rewards on rent and mortgage payments have their own rules, explained on bilt.com.",
     "U.S. Bank": "Known as sensitive to recent applications and often prefers existing customers; many applicants report denials with several new accounts in the last year.",
     Fidelity: "Issued by Elan Financial Services. The 2% rate needs an eligible Fidelity account, which is free to open.",
     Robinhood: "Invite-only: join the waitlist in the Robinhood app. The 3% rate needs an active Robinhood Gold membership.",
@@ -135,10 +142,10 @@
 
   const NETWORK_NOTES = {
     Visa: "Accepted almost everywhere, including Costco warehouses (Visa only).",
-    Mastercard: "Accepted almost everywhere — but not at Costco warehouses (Visa only).",
+    Mastercard: "Accepted almost everywhere, but not at Costco warehouses (they take only Visa).",
     Amex: "Not accepted everywhere: less common abroad and at some small businesses. Not accepted at Costco warehouses.",
     Discover: "Limited acceptance outside the U.S. Not accepted at Costco warehouses.",
-    "Visa/Mastercard": "Capital One issues this card on either Visa or Mastercard — check the logo on yours. Both are accepted almost everywhere, but Costco warehouses take only Visa.",
+    "Visa/Mastercard": "Capital One issues this card on either Visa or Mastercard; check the logo on yours. Both are accepted almost everywhere, but Costco warehouses take only Visa.",
   };
 
   // Credit helper: `value` is what a typical cardholder actually gets out of it
@@ -186,7 +193,7 @@
       ],
       perks: ["lounge", "global_entry"], ftf: false, introApr: 0,
       bestFor: ["Frequent travelers who'll use the $300 travel credit", "Lounge access when you fly"],
-      notFor: ["Anyone who won't use the semi-annual credits — the fee is $795"],
+      notFor: ["Anyone who won't use the semi-annual credits: the fee is $795"],
     },
     {
       id: "amex-platinum", network: "Amex", name: "Platinum Card", issuer: "American Express",
@@ -209,8 +216,8 @@
         cr("other", 200, "Oura Ring credit", "Toward an Oura Ring bought at ouraring.com each year", 30),
       ],
       perks: ["lounge", "global_entry", "elite_status"], ftf: false, introApr: 0,
-      bestFor: ["Lounge lovers — the widest airport lounge access", "People who'll actually use many monthly credits"],
-      notFor: ["Everyday spending — only 1x outside flights", "Anyone who doesn't want to track credits"],
+      bestFor: ["Lounge lovers: the widest airport lounge access", "People who'll actually use many monthly credits"],
+      notFor: ["Everyday spending: only 1x outside flights", "Anyone who doesn't want to track credits"],
     },
     {
       id: "amex-gold", network: "Amex", name: "Gold Card", issuer: "American Express",
@@ -228,7 +235,7 @@
       ],
       perks: ["purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Big grocery and restaurant spenders", "Foodies who'll use the monthly dining credits"],
-      notFor: ["People who won't use monthly credits — the fee is $325"],
+      notFor: ["People who won't use monthly credits: the fee is $325"],
     },
     {
       id: "capital-one-venture-x", network: "Visa/Mastercard", name: "Venture X", issuer: "Capital One",
@@ -255,7 +262,7 @@
       credits: [],
       perks: ["global_entry"], ftf: false, introApr: 0,
       bestFor: ["Simple 2x miles on every purchase", "Travelers who don't want to track categories"],
-      notFor: ["Big diners or grocery shoppers — no bonus categories"],
+      notFor: ["Big diners or grocery shoppers: no bonus categories"],
     },
     {
       id: "citi-strata-premier", network: "Mastercard", name: "Strata Premier", issuer: "Citi",
@@ -278,8 +285,8 @@
       earnNote: "Bank of America Preferred Rewards members earn 25–75% more points.",
       credits: [cr("airline", 100, "Airline incidental credit", "Seat upgrades, bag fees and in-flight purchases", 75)],
       perks: ["global_entry"], ftf: false, introApr: 0,
-      bestFor: ["1.5x on everything plus 2x travel and dining", "Bank of America customers — Preferred Rewards boosts earnings"],
-      notFor: ["Transferring points to airlines — it has no transfer partners"],
+      bestFor: ["1.5x on everything plus 2x travel and dining", "Bank of America customers: Preferred Rewards boosts earnings"],
+      notFor: ["Transferring points to airlines: it has no transfer partners"],
     },
     {
       id: "wells-fargo-autograph-journey", network: "Visa", name: "Autograph Journey", issuer: "Wells Fargo",
@@ -290,7 +297,7 @@
       credits: [cr("airline", 50, "Airline credit", "$50 back once a year after a $50+ airline purchase", 45)],
       perks: ["cell_protection"], ftf: false, introApr: 0,
       bestFor: ["High rates on hotels and flights booked direct", "A $50 airline credit that halves the fee"],
-      notFor: ["Everyday spending — 1x outside travel and dining"],
+      notFor: ["Everyday spending: 1x outside travel and dining"],
     },
     {
       id: "capital-one-ventureone", network: "Visa/Mastercard", name: "VentureOne Rewards", issuer: "Capital One",
@@ -301,7 +308,7 @@
       earnNote: "5x on hotels and rental cars booked through Capital One Travel.",
       credits: [], perks: [], ftf: false, introApr: 15,
       bestFor: ["Travel miles with no annual fee", "No foreign transaction fees abroad"],
-      notFor: ["Maximizing rewards — the $95 Venture earns 2x"],
+      notFor: ["Maximizing rewards: the $95 Venture earns 2x"],
     },
 
     // ---------- Hotel cards ----------
@@ -319,7 +326,7 @@
         cr("airline", 100, "Airline credit", "$50 twice a year after $250 of airline purchases (offer through June 2027)", 70),
       ],
       perks: ["free_night", "elite_status"], ftf: false, introApr: 0,
-      bestFor: ["Marriott regulars — the free night alone beats the $95 fee", "Automatic Silver Elite status"],
+      bestFor: ["Marriott regulars: the free night alone beats the $95 fee", "Automatic Silver Elite status"],
       notFor: ["Travelers who switch hotel brands"],
     },
     {
@@ -343,7 +350,7 @@
       earnNote: "4x at Hyatt; 2x on restaurants, airline tickets bought direct, transit and gyms.",
       credits: [cr("hotel", 150, "Annual free night", "A Category 1–4 free night every anniversary", 125)],
       perks: ["free_night", "elite_status"], ftf: false, introApr: 0,
-      bestFor: ["Hyatt fans — Hyatt points are worth more than most hotel points", "A yearly free night that covers the fee"],
+      bestFor: ["Hyatt fans: Hyatt points are worth more than most hotel points", "A yearly free night that covers the fee"],
       notFor: ["Areas without many Hyatt hotels"],
     },
 
@@ -356,7 +363,7 @@
       earnNote: "7x at Hilton; 5x at U.S. restaurants, U.S. supermarkets and U.S. gas stations; 3x elsewhere.",
       credits: [], perks: ["elite_status"], ftf: false, introApr: 0,
       bestFor: ["Hilton points with no annual fee", "Automatic Hilton Silver status"],
-      notFor: ["Big Hilton perks — the Surpass adds Gold status and credits"],
+      notFor: ["Big Hilton perks: the Surpass adds Gold status and credits"],
     },
     {
       id: "ihg-premier", network: "Mastercard", name: "IHG One Rewards Premier", issuer: "Chase",
@@ -367,7 +374,7 @@
       earnNote: "10x at IHG hotels; 5x on flights booked direct, car rentals, dining, grocery stores and gas stations; 3x on everything else.",
       credits: [cr("hotel", 200, "Annual free night", "A free night (up to 40,000 points) every anniversary", 150)],
       perks: ["free_night", "elite_status", "global_entry"], ftf: false, introApr: 0,
-      bestFor: ["IHG regulars — 4th award night free and Platinum status", "A yearly free night that offsets the fee"],
+      bestFor: ["IHG regulars: 4th award night free and Platinum status", "A yearly free night that offsets the fee"],
       notFor: ["People who rarely stay at IHG brands"],
     },
 
@@ -384,7 +391,7 @@
         cr("other", 120, "Rideshare credit", "Up to $10 a month on U.S. rideshare", 60),
       ],
       perks: ["free_bag", "priority_boarding"], ftf: false, introApr: 0,
-      bestFor: ["Delta flyers — a free checked bag saves $70+ per round trip", "$0 annual fee the first year"],
+      bestFor: ["Delta flyers: a free checked bag saves $70+ per round trip", "$0 annual fee the first year"],
       notFor: ["People who don't fly Delta"],
     },
     {
@@ -396,7 +403,7 @@
       earnNote: "Higher rates on eligible United purchases; 2x on dining and hotels booked direct.",
       credits: [cr("hotel", 100, "United Hotels credit", "Two $50 credits on prepaid United Hotels bookings", 50)],
       perks: ["free_bag", "priority_boarding", "global_entry"], ftf: false, introApr: 0,
-      bestFor: ["United flyers — free first bag for you and a companion", "Two United Club passes every year"],
+      bestFor: ["United flyers: free first bag for you and a companion", "Two United Club passes every year"],
       notFor: ["People who don't fly United"],
     },
 
@@ -408,7 +415,7 @@
       earn: { airfare: 2, dining: 2, gas: 2, other: 1 },
       earnNote: "2x on American Airlines purchases, restaurants and gas stations.",
       credits: [], perks: ["free_bag", "priority_boarding"], ftf: false, introApr: 0,
-      bestFor: ["American Airlines flyers — free first bag for you and up to 4 companions", "$0 annual fee the first year"],
+      bestFor: ["American Airlines flyers: free first bag for you and up to 4 companions", "$0 annual fee the first year"],
       notFor: ["People who don't fly American"],
     },
 
@@ -430,7 +437,7 @@
       bonus: { amount: 100, unit: "usd", spend: 500, months: 3 },
       earn: { other: 2 },
       credits: [], perks: ["cell_protection"], ftf: true, introApr: 12,
-      bestFor: ["Flat 2% back on everything — nothing to track", "A long 0% intro APR (12 months) on purchases and transfers"],
+      bestFor: ["Flat 2% back on everything: nothing to track", "A long 0% intro APR (12 months) on purchases and transfers"],
       notFor: ["Use abroad (3% foreign transaction fee)"],
     },
     {
@@ -440,8 +447,8 @@
       earn: { other: 2 },
       earnNote: "1% when you buy plus 1% when you pay. 0% intro APR for 12 months on purchases and 18 months on balance transfers.",
       credits: [], perks: [], ftf: true, introApr: 12,
-      bestFor: ["Flat 2% back", "Moving a balance — 0% on transfers for 18 months"],
-      notFor: ["New purchases you want to pay off slowly — no 0% on purchases"],
+      bestFor: ["Flat 2% back", "Moving a balance: 0% on transfers for 18 months"],
+      notFor: ["New purchases you want to pay off slowly: no 0% on purchases"],
     },
     {
       id: "capital-one-savor", network: "Visa/Mastercard", name: "Savor Cash Rewards", issuer: "Capital One",
@@ -450,7 +457,7 @@
       earn: { dining: 3, groceries: 3, streaming: 3, other: 1 },
       earnNote: "3% on dining, entertainment, popular streaming and groceries (not superstores like Walmart/Target).",
       credits: [], perks: [], ftf: false, introApr: 12,
-      bestFor: ["Food and fun spending with no annual fee", "Travel abroad — no foreign fees"],
+      bestFor: ["Food and fun spending with no annual fee", "Travel abroad: no foreign fees"],
       notFor: ["Big spenders on gas or travel"],
     },
     {
@@ -460,7 +467,7 @@
       earn: { other: 1.5 },
       credits: [], perks: [], ftf: false, introApr: 15,
       bestFor: ["Simple 1.5% back with no foreign fees", "0% intro APR for 15 months"],
-      notFor: ["Maximizing rewards — 2% cards earn more"],
+      notFor: ["Maximizing rewards: 2% cards earn more"],
     },
     {
       id: "amex-blue-cash-preferred", network: "Amex", name: "Blue Cash Preferred", issuer: "American Express",
@@ -473,7 +480,7 @@
       credits: [cr("streaming", 120, "Disney streaming credit", "$10 a month on Disney+, Hulu or ESPN subscriptions", 60)],
       perks: ["purchase_protection"], ftf: true, ftfRate: "2.7%", introApr: 0,
       bestFor: ["Families spending $300+/month on groceries", "$0 annual fee the first year"],
-      notFor: ["Light spenders — the $95 fee eats the rewards", "Use abroad (2.7% foreign fee)"],
+      notFor: ["Light spenders: the $95 fee eats the rewards", "Use abroad (2.7% foreign fee)"],
     },
     {
       id: "wells-fargo-autograph", network: "Visa", name: "Autograph", issuer: "Wells Fargo",
@@ -482,8 +489,8 @@
       earn: { dining: 3, gas: 3, airfare: 3, hotels: 3, streaming: 3, other: 1 },
       earnNote: "3x on restaurants, travel, gas & EV charging, transit, popular streaming and phone plans.",
       credits: [], perks: ["cell_protection"], ftf: false, introApr: 0,
-      bestFor: ["The best no-fee card for travel and dining categories", "Using abroad — no foreign fees"],
-      notFor: ["Big grocery spenders — groceries earn 1x"],
+      bestFor: ["The best no-fee card for travel and dining categories", "Using abroad: no foreign fees"],
+      notFor: ["Big grocery spenders: groceries earn 1x"],
     },
 
     {
@@ -491,10 +498,10 @@
       colors: ["#0f2a52", "#2f6fd6"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 200, unit: "usd", spend: 500, months: 3 },
       earn: { dining: 3, other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required) — counted as a realistic ≈$100/yr. 3% on dining and drugstores; 5% on Chase Travel.",
+      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$100/yr. 3% on dining and drugstores; 5% on Chase Travel.",
       credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: ["cell_protection"], ftf: false, introApr: 15,
       bestFor: ["People happy to activate 5% categories each quarter", "Pairing with a Sapphire card for more value"],
-      notFor: ["Anyone who wants zero effort — use Freedom Unlimited", "Simple earning — only 1% outside its categories"],
+      notFor: ["Anyone who wants zero effort: use Freedom Unlimited", "Simple earning: only 1% outside its categories"],
     },
     {
       id: "discover-it-cash-back", network: "Discover", name: "Discover it Cash Back", issuer: "Discover",
@@ -502,10 +509,10 @@
       bonus: { amount: 1, unit: "match", spend: 500, months: 3, value: 500, label: "$200 + Cashback Match" },
       offerNote: "A $200 bonus after $500 in 3 months, plus Cashback Match, which doubles all the cash back you earn in your first year (we estimate about $300 for typical spending).",
       earn: { other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required) — counted as a realistic ≈$100/yr.",
+      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$100/yr.",
       credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: [], ftf: false, introApr: 15,
       bestFor: ["First-year Cashback Match doubles your rewards", "No foreign transaction fees"],
-      notFor: ["Travelers abroad — Discover acceptance is limited outside the U.S."],
+      notFor: ["Travelers abroad: Discover acceptance is limited outside the U.S."],
     },
     {
       id: "amex-blue-cash-everyday", network: "Amex", name: "Blue Cash Everyday", issuer: "American Express",
@@ -517,7 +524,7 @@
       credits: [cr("streaming", 84, "Disney streaming credit", "$7 a month on Disney+, Hulu or ESPN subscriptions", 40)],
       perks: ["purchase_protection"], ftf: true, ftfRate: "2.7%", introApr: 15,
       bestFor: ["Grocery and gas rewards with no annual fee", "0% intro APR for 15 months"],
-      notFor: ["Families spending $500+/month on groceries — Blue Cash Preferred earns more"],
+      notFor: ["Families spending $500+/month on groceries: Blue Cash Preferred earns more"],
     },
     {
       id: "bofa-customized-cash", network: "Visa", name: "Customized Cash Rewards", issuer: "Bank of America",
@@ -527,8 +534,8 @@
       earnNote: "3% in a category you choose (we assume dining; also gas, online shopping, travel, drugstores or home improvement) and 2% at grocery stores and wholesale clubs, on up to $2,500 combined a quarter. 6% in the choice category the first year.",
       caps: { dining: 6000, groceries: 4000 },
       credits: [], perks: [], ftf: true, introApr: 15,
-      bestFor: ["Picking your own 3% category — change it monthly", "Bank of America Preferred Rewards members (up to 75% more)"],
-      notFor: ["Big spenders — the $2,500 quarterly cap fills quickly"],
+      bestFor: ["Picking your own 3% category: change it monthly", "Bank of America Preferred Rewards members (up to 75% more)"],
+      notFor: ["Big spenders: the $2,500 quarterly cap fills quickly"],
     },
     {
       id: "bofa-travel-rewards", network: "Visa", name: "Travel Rewards", issuer: "Bank of America",
@@ -548,8 +555,8 @@
       earnNote: "4% on gas and EV charging (up to $7,000 a year), 3% on dining and travel, 2% at Costco. Rewards arrive once a year as a certificate redeemable at Costco.",
       caps: { gas: 7000 },
       credits: [], perks: ["purchase_protection"], ftf: false, introApr: 0,
-      bestFor: ["Costco members — 2% at Costco, and it works in Costco warehouses (Visa only)", "Big gas spenders — 4% on up to $7,000 a year"],
-      notFor: ["Non-members — it requires a Costco membership ($65+/yr)", "Getting rewards quickly — paid out once a year"],
+      bestFor: ["Costco members: 2% at Costco, and it works in Costco warehouses (Visa only)", "Big gas spenders: 4% on up to $7,000 a year"],
+      notFor: ["Non-members: it requires a Costco membership ($65+/yr)", "Getting rewards quickly: paid out once a year"],
     },
 
     // ---------- 0% APR & building credit ----------
@@ -559,8 +566,8 @@
       bonus: { amount: 0, unit: "usd", spend: 0, months: 0 },
       earn: { other: 0 },
       credits: [], perks: ["cell_protection"], ftf: true, introApr: 21,
-      bestFor: ["The longest 0% intro APR — 21 months on purchases and balance transfers"],
-      notFor: ["Earning rewards — it has none"],
+      bestFor: ["The longest 0% intro APR: 21 months on purchases and balance transfers"],
+      notFor: ["Earning rewards: it has none"],
     },
     {
       id: "discover-it-secured", network: "Discover", name: "Discover it Secured", issuer: "Discover",
@@ -568,7 +575,7 @@
       bonus: { amount: 1, unit: "match", spend: 0, months: 12, value: 250, label: "Cashback Match" },
       offerNote: "Cashback Match doubles all the cash back you earn in your first year; we estimate about $250 for typical spending.",
       earn: { other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required) — counted as a realistic ≈$75/yr; 1% on everything else.",
+      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$75/yr; 1% on everything else.",
       secured: "Refundable deposit as low as $49 for a credit line of at least $200",
       credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate", 75)], perks: ["limit_review"], ftf: false, introApr: 0,
       bestFor: ["Building credit while still earning cash back", "Reviews for an upgrade starting at month 7"],
@@ -582,7 +589,7 @@
       secured: "$49, $99 or $200 refundable deposit for a $200 line (based on your credit)",
       credits: [], perks: ["limit_review"], ftf: false, introApr: 0,
       bestFor: ["Starting or rebuilding credit with a deposit as low as $49"],
-      notFor: ["Earning rewards — it has none"],
+      notFor: ["Earning rewards: it has none"],
     },
     {
       id: "chase-freedom-rise", network: "Visa", name: "Freedom Rise", issuer: "Chase",
@@ -591,7 +598,7 @@
       earn: { other: 1.5 },
       earnNote: "Approval odds improve if you have a Chase checking account.",
       credits: [], perks: ["limit_review"], ftf: true, introApr: 0,
-      bestFor: ["A first card with no credit history — 1.5% back on everything", "Chase checking customers"],
+      bestFor: ["A first card with no credit history: 1.5% back on everything", "Chase checking customers"],
       notFor: ["Use abroad (3% foreign fee)"],
     },
     {
@@ -600,8 +607,8 @@
       bonus: { amount: 0, unit: "usd", spend: 0, months: 0 },
       earn: { other: 1.5 },
       credits: [], perks: ["limit_review"], ftf: false, introApr: 0,
-      bestFor: ["Fair credit — 1.5% back on everything", "No foreign transaction fees"],
-      notFor: ["Good credit — the no-fee Quicksilver earns the same"],
+      bestFor: ["Fair credit: 1.5% back on everything", "No foreign transaction fees"],
+      notFor: ["Good credit: the no-fee Quicksilver earns the same"],
     },
     // ---------- Added Nov 4, 2026 ----------
     {
@@ -614,7 +621,7 @@
       credits: [cr("other", 96, "Extra 4% at Amazon & Whole Foods", "Counted at about $200 a month of Amazon and Whole Foods spending", 96)],
       perks: ["purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Prime members who shop at Amazon or Whole Foods every month", "A no-fee card with no foreign transaction fees"],
-      notFor: ["People without Prime ($139/yr) — the rate drops to 3%", "Anyone who rarely shops at Amazon"],
+      notFor: ["People without Prime ($139/yr): the rate drops to 3%", "Anyone who rarely shops at Amazon"],
     },
     {
       id: "apple-card", network: "Mastercard", name: "Apple Card", issuer: "Goldman Sachs",
@@ -624,7 +631,7 @@
       earnNote: "2% Daily Cash when you pay with Apple Pay (counted on all spending here); only 1% with the physical card. 3% at Apple and a changing list of partner merchants. Needs an iPhone.",
       credits: [], perks: [], ftf: false, introApr: 0,
       bestFor: ["iPhone users who pay with Apple Pay almost everywhere", "Simple cash back paid daily, with no fees at all"],
-      notFor: ["Anyone without an iPhone", "Shops that don't take Apple Pay — the physical card earns just 1%"],
+      notFor: ["Anyone without an iPhone", "Shops that don't take Apple Pay: the physical card earns just 1%"],
     },
     {
       id: "bilt-obsidian", network: "Mastercard", name: "Bilt Obsidian", issuer: "Bilt",
@@ -632,11 +639,11 @@
       bonus: { amount: 200, unit: "usd", spend: 0, months: 0, when: "on approval", label: "$200 Bilt Cash" },
       offerNote: "The bonus is Bilt Cash, which you spend through Bilt (for example to unlock points on rent) rather than withdraw as cash.",
       earn: { dining: 3, airfare: 2, hotels: 2, other: 1 },
-      earnNote: "3x on dining or groceries — you pick one for the year (groceries capped at $25K/yr; dining counted here); 2x on travel. Points on rent and mortgage payments come through Bilt Cash and aren't counted here.",
+      earnNote: "3x on dining or groceries (you pick one for the year: groceries capped at $25K/yr; dining counted here); 2x on travel. Points on rent and mortgage payments come through Bilt Cash and aren't counted here.",
       credits: [cr("hotel", 100, "Bilt Travel hotel credit", "$50 twice a year on 2+ night stays booked through Bilt Travel", 60)],
       perks: [], ftf: false, introApr: 0,
       bestFor: ["Renters and homeowners who want points on housing payments", "Diners who want 3x on restaurants for $95"],
-      notFor: ["Anyone who wants simple rewards — rent rewards run through Bilt Cash rules"],
+      notFor: ["Anyone who wants simple rewards: rent rewards run through Bilt Cash rules"],
     },
     {
       id: "southwest-plus", network: "Visa", name: "Southwest Rapid Rewards Plus", issuer: "Chase",
@@ -647,7 +654,7 @@
       earnNote: "2x on Southwest purchases, and at gas stations and grocery stores on the first $5,000 combined each year (split here as $3,000 groceries and $2,000 gas); 1x elsewhere. 3,000 bonus points every card anniversary, 10% off one flight a year and 25% back on inflight purchases.",
       credits: [cr("airline", 39, "3,000 anniversary points", "Added every year on your card anniversary", 39)],
       perks: ["free_bag"], ftf: false, introApr: 0,
-      bestFor: ["Southwest flyers who check a bag — first bag free for you and up to 8 people on your reservation", "A cheap way to start toward the Companion Pass"],
+      bestFor: ["Southwest flyers who check a bag: first bag free for you and up to 8 people on your reservation", "A cheap way to start toward the Companion Pass"],
       notFor: ["People who rarely fly Southwest"],
     },
     // ---------- Small-business cards ----------
@@ -701,12 +708,12 @@
       id: "capital-one-spark-cash-plus", network: "Visa/Mastercard", name: "Spark Cash Plus", issuer: "Capital One", business: true,
       colors: ["#1f2937", "#9ca3af"], annualFee: 150, creditTier: "excellent", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 2000, unit: "usd", spend: 30000, months: 3 },
-      offerNote: "The bonus needs $30,000 of spending in 3 months — aimed at businesses with big expenses.",
+      offerNote: "The bonus needs $30,000 of spending in 3 months, so it's aimed at businesses with big expenses.",
       earn: { other: 2 },
       earnNote: "2% on everything; 5% on hotels and rental cars booked through Capital One Business Travel. $150 back each year you spend $150K+. Charge card: you pay the balance in full each month.",
       credits: [], perks: [], ftf: false, introApr: 0,
       bestFor: ["High-spending businesses that want simple 2% cash back", "A very large bonus if you can meet the spending"],
-      notFor: ["Small spenders — the fee only pays off above about $7,500 a year compared with a no-fee 1.5% card", "Carrying a balance (it's a charge card)"],
+      notFor: ["Small spenders: the fee only pays off above about $7,500 a year compared with a no-fee 1.5% card", "Carrying a balance (it's a charge card)"],
     },
 
     // ---------- Added Nov 30, 2026 (researched from issuer pages and card-review sites) ----------
@@ -715,12 +722,12 @@
       url: "https://www.citi.com/credit-cards/citi-strata-credit-card",
       colors: ["#123a63", "#5b8fc7"], annualFee: 0, creditTier: "good", rewardType: "points", pointValue: 1,
       bonus: { amount: 20000, unit: "points", spend: 1000, months: 3 },
-      offerNote: "Some 2026 listings showed 30,000 points for the same spending — check Citi for today's offer.",
+      offerNote: "Some 2026 listings showed 30,000 points for the same spending, so check Citi for today's offer.",
       earn: { groceries: 3, gas: 3, streaming: 3, dining: 2, other: 1 },
       earnNote: "3x at supermarkets, gas & EV charging, select transit, and one Self-Select category (streaming by default; fitness, live entertainment and others also count); 2x at restaurants; 5x on hotels, cars and attractions through Citi Travel. Points are worth more paired with a Strata Premier.",
       credits: [], perks: [], ftf: true, introApr: 15,
       bestFor: ["Groceries and gas with no annual fee", "Pairing with a Strata Premier, which makes its points worth more"],
-      notFor: ["Use abroad (3% foreign transaction fee)", "Simple cash back — points are worth about 1¢ on their own"],
+      notFor: ["Use abroad (3% foreign transaction fee)", "Simple cash back: points are worth about 1¢ on their own"],
     },
     {
       id: "us-bank-altitude-go", network: "Visa", name: "Altitude Go", issuer: "U.S. Bank",
@@ -732,8 +739,8 @@
       earnNote: "4x on dining, takeout and restaurant delivery (on up to $2,000 a quarter); 2x at grocery stores, grocery delivery, gas & EV charging and streaming. Points are worth 1¢ as cash back or travel.",
       credits: [cr("streaming", 15, "Streaming credit", "Up to $15 a year after 11 straight months of streaming purchases", 12)],
       perks: [], ftf: false, introApr: 15,
-      bestFor: ["Eating out, with no annual fee", "Travel abroad — no foreign transaction fee"],
-      notFor: ["Travel bookings — no bonus on flights or hotels"],
+      bestFor: ["Eating out, with no annual fee", "Travel abroad: no foreign transaction fee"],
+      notFor: ["Travel bookings: no bonus on flights or hotels"],
     },
     {
       id: "us-bank-cash-plus", network: "Visa", name: "Cash+", issuer: "U.S. Bank",
@@ -742,11 +749,11 @@
       bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
       offerNote: "U.S. Bank's own pages have shown $200 and $250 offers in 2026.",
       earn: { groceries: 2, other: 1 },
-      earnNote: "Pick two 5% categories each quarter (e.g. cell phone, utilities, TV & streaming, fast food, home improvement) on up to $2,000 a quarter combined — counted as a realistic ≈$150/yr — plus one everyday 2% category (grocery stores here; gas or restaurants also allowed).",
+      earnNote: "Pick two 5% categories each quarter (e.g. cell phone, utilities, TV & streaming, fast food, home improvement) on up to $2,000 a quarter combined (we count a realistic ≈$150/yr), plus one everyday 2% category (grocery stores here; gas or restaurants also allowed).",
       credits: [cr("other", 320, "Two 5% categories you choose", "Extra 4% on up to $2,000 a quarter in two categories you pick each quarter", 150)],
       perks: [], ftf: true, introApr: 15,
       bestFor: ["People who'll pick 5% categories each quarter (bills like phone and utilities)", "A 2% everyday category of your choice"],
-      notFor: ["Set-and-forget users — you choose categories every quarter", "Use abroad (3% foreign transaction fee)"],
+      notFor: ["Set-and-forget users: you choose categories every quarter", "Use abroad (3% foreign transaction fee)"],
     },
     {
       id: "bofa-unlimited-cash", network: "Visa", name: "Unlimited Cash Rewards", issuer: "Bank of America",
@@ -758,7 +765,7 @@
       earnNote: "1.5% on everything. Bank of America Preferred Rewards members (with savings or investments there) earn 25%–75% more, up to 2.62%.",
       credits: [], perks: [], ftf: true, introApr: 15,
       bestFor: ["Simple 1.5% back with a long 0% intro APR", "Bank of America customers with Preferred Rewards, who earn up to 2.62%"],
-      notFor: ["Maximizing rewards without Preferred Rewards — 2% cards earn more"],
+      notFor: ["Maximizing rewards without Preferred Rewards: 2% cards earn more"],
     },
     {
       id: "fidelity-rewards", network: "Visa", name: "Fidelity Rewards Visa Signature", issuer: "Fidelity",
@@ -769,7 +776,7 @@
       earn: { other: 2 },
       earnNote: "2 points per $1, worth 2% when deposited into an eligible Fidelity account (brokerage, IRA, HSA, 529 or Cash Management). Points taken any other way are worth less.",
       credits: [], perks: [], ftf: false, introApr: 0,
-      bestFor: ["Flat 2% that goes straight into savings or investments", "Travel abroad — no foreign transaction fee"],
+      bestFor: ["Flat 2% that goes straight into savings or investments", "Travel abroad: no foreign transaction fee"],
       notFor: ["People who don't want a Fidelity account"],
     },
     {
@@ -782,7 +789,7 @@
       earnNote: "3% on everything, no categories or caps; 5% on travel booked through Robinhood's travel portal. Issued by Coastal Community Bank.",
       credits: [], perks: [], ftf: true, introApr: 0,
       bestFor: ["The highest flat rate: 3% on everything", "Robinhood users who already pay for Gold"],
-      notFor: ["Getting it quickly — there's a waitlist", "Use abroad (3% foreign transaction fee on accounts opened since July 2026)"],
+      notFor: ["Getting it quickly: there's a waitlist", "Use abroad (3% foreign transaction fee on accounts opened since July 2026)"],
     },
     {
       id: "discover-it-miles", network: "Discover", name: "Discover it Miles", issuer: "Discover",
@@ -793,15 +800,15 @@
       earn: { other: 1.5 },
       earnNote: "1.5 miles per $1 on everything, worth 1¢ each as a statement credit for travel or as cash.",
       credits: [], perks: [], ftf: false, introApr: 15,
-      bestFor: ["Effectively 3% back in year one (Miles Match)", "Travel abroad — no foreign transaction fee"],
-      notFor: ["Long-term value — 1.5x after the first year", "Places that don't take Discover, including many abroad"],
+      bestFor: ["Effectively 3% back in year one (Miles Match)", "Travel abroad: no foreign transaction fee"],
+      notFor: ["Long-term value: 1.5x after the first year", "Places that don't take Discover, including many abroad"],
     },
     {
       id: "hilton-aspire", network: "Amex", name: "Hilton Honors Aspire", issuer: "American Express",
       url: "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/",
       colors: ["#1c1917", "#78716c"], annualFee: 550, creditTier: "excellent", rewardType: "hotel", pointValue: 0.5,
       bonus: { amount: 200000, unit: "points", spend: 6000, months: 6 },
-      offerNote: "Offer ends Jan 13, 2027 — Amex calls it its best Hilton points offer yet.",
+      offerNote: "Offer ends Jan 13, 2027. Amex calls it its best Hilton points offer yet.",
       earn: { hotels: 14, airfare: 7, dining: 7, other: 3 },
       earnNote: "14x at Hilton; 7x on flights booked directly with airlines or Amex Travel, car rentals booked directly, and U.S. restaurants; 3x on everything else. Hotels here means Hilton. A Free Night Reward after $30,000 of spending in a calendar year, and another after $60,000.",
       credits: [
@@ -811,7 +818,7 @@
       ],
       perks: ["elite_status"], ftf: false, introApr: 0,
       bestFor: ["Hilton Diamond status without the stays", "Hilton loyalists who'll use the resort and flight credits"],
-      notFor: ["Anyone who doesn't stay at Hilton — the fee is $550"],
+      notFor: ["Anyone who doesn't stay at Hilton: the fee is $550"],
     },
   ];
 
@@ -841,7 +848,7 @@
     { date: "Nov 30, 2026", id: "us-bank-altitude-go", kind: "new", was: "", now: "20,000 points after $1,000 in 90 days" },
     { date: "Nov 30, 2026", id: "us-bank-cash-plus", kind: "new", was: "", now: "$200 after $1,000 in 90 days" },
     { date: "Nov 30, 2026", id: "bofa-unlimited-cash", kind: "new", was: "", now: "$200 after $1,000 in 90 days" },
-    { date: "Nov 30, 2026", id: "robinhood-gold-card", kind: "new", was: "", now: "No bonus — 3% back on everything" },
+    { date: "Nov 30, 2026", id: "robinhood-gold-card", kind: "new", was: "", now: "No bonus; 3% back on everything" },
     { date: "Nov 30, 2026", id: "discover-it-miles", kind: "new", was: "", now: "Miles Match in your first year" },
   ];
 

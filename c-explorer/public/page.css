@@ -1,6 +1,6 @@
 /* Styles for CardCove's static guide pages (/cards/*, /best/*, 404). Matches the app's dark theme. */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Space Grotesk", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); }
 a { color: var(--lime); }
 .i { width: 1.1em; height: 1.1em; vertical-align: -0.18em; flex: none; }
 
@@ -135,7 +135,7 @@ h3 { font-size: 16px; margin: 24px 0 10px; }
 .sw.feeline { width: 3px; height: 12px; background: var(--bad); vertical-align: -2px; }
 .ch-grid { stroke: var(--grid); stroke-width: 1; }
 .ch-grid.zero { stroke: var(--line-2); }
-.ch-x, .ch-y { fill: var(--muted); font: 11px "JetBrains Mono", monospace; }
+.ch-x, .ch-y { fill: var(--muted); font: 11px var(--sans); }
 .ch-x { text-anchor: middle; }
 .ch-y { text-anchor: end; }
 .ch-axis { fill: var(--faint); font-size: 11px; }
@@ -147,7 +147,7 @@ h3 { font-size: 16px; margin: 24px 0 10px; }
 .ch-marklabel.be { fill: var(--lime); font-weight: 600; }
 .fl-name { fill: var(--text-2); font-size: 12.5px; text-anchor: end; }
 a:hover .fl-name { fill: var(--lime); }
-.fl-fee { fill: var(--muted); font: 11.5px "JetBrains Mono", monospace; }
+.fl-fee { fill: var(--muted); font: 11.5px var(--sans); }
 .fl-dot { fill: var(--lime); }
 .fl-bare { fill: var(--bg-1); stroke: var(--sky); stroke-width: 2; }
 .fl-link { stroke: var(--sky); stroke-opacity: .45; stroke-width: 2; }
@@ -166,7 +166,7 @@ a:hover .fl-name { fill: var(--lime); }
 .t.vt th { text-align: right; line-height: 1.25; vertical-align: bottom; }
 .t.vt th:first-child { text-align: left; }
 .t.vt td.win { color: var(--lime); }
-.t.vt td.win::before { content: "▲ "; font-size: 9px; vertical-align: 1px; }
+.t.vt td.win::before { content: ""; display: inline-block; width: .62em; height: .62em; margin-right: 4px; background: currentColor; -webkit-mask: var(--mk-up) center / contain no-repeat; mask: var(--mk-up) center / contain no-repeat; }
 .t.vt td:first-child .i { color: var(--muted); margin-right: 4px; }
 
 /* ---------- Compare ---------- */
@@ -176,7 +176,7 @@ a:hover .fl-name { fill: var(--lime); }
 .vs { font-family: var(--mono); color: var(--muted); font-size: 14px; text-transform: uppercase; }
 .stats.two { grid-template-columns: 1fr 1fr; }
 .stats.two div.won { background: linear-gradient(160deg, color-mix(in srgb, var(--fill) 10%, transparent), var(--bg-1) 60%); }
-.stats.two b small { font-size: 12px; color: var(--muted); font-weight: 400; font-family: "Space Grotesk", sans-serif; }
+.stats.two b small { font-size: 12px; color: var(--muted); font-weight: 400; font-family: var(--sans); }
 .vslinks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .vslinks a { display: flex; align-items: center; gap: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); color: var(--text); text-decoration: none; font-size: 14px; }
 .vslinks a:hover { border-color: var(--lime); }
@@ -587,8 +587,8 @@ main.home { padding-top: 10px; }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { cursor: pointer; padding: 14px 0; font-family: var(--serif); font-size: 19px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; color: var(--lime); font-family: var(--mono); }
-.faq details[open] summary::after { content: "–"; }
+.faq summary::after { content: ""; flex: none; width: 14px; height: 14px; align-self: center; background: var(--lime); -webkit-mask: var(--mk-plus) center / contain no-repeat; mask: var(--mk-plus) center / contain no-repeat; }
+.faq details[open] summary::after { -webkit-mask-image: var(--mk-minus); mask-image: var(--mk-minus); }
 .faq p { margin: 0 0 16px; color: var(--text-2); line-height: 1.65; }
 
 @media (max-width: 1100px) {
@@ -634,3 +634,94 @@ main.home { padding-top: 10px; }
   .home-hero { padding-top: 22px; }
 }
 @media (max-width: 600px) { .hh-art { height: 240px; } }
+
+/* ---------- Natural pass: plain labels, flat surfaces, no hover lifts ---------- */
+.eyebrow, .stats span, .pk-label, .setup-num span, .hh-tag small, .stands h2, .wph h2, .foot h2, .foot nav h2, .rank dt, .t th, .setup h3, .hh-presets > span {
+  text-transform: none; letter-spacing: 0;
+}
+.eyebrow { font-size: 14px; color: var(--muted); }
+.stats span, .rank dt, .setup-num span, .hh-tag small { font-size: 12.5px; }
+.t th { font-size: 12.5px; font-weight: 600; }
+.stands h2 { font-size: 15px; color: var(--text); }
+.wph h2, .setup h3 { font-size: 13.5px; color: var(--text); font-weight: 700; }
+.foot h2, .foot nav h2 { font-size: 14px; color: var(--text); }
+h1.display { font-weight: 600; letter-spacing: -0.012em; }
+article h2, main > h2, .hsec-head h2 { font-weight: 600; letter-spacing: -0.01em; }
+.stands, .setup.best, .hpick.lead, .stats.two div.won, .chart, .stats, .setup, .ladder, .wpanel, .picker, .storylist > a, .hpick, .tool { box-shadow: none; }
+.stands { background: var(--bg-1); border-color: var(--line); border-left: 3px solid var(--fill); border-radius: 6px; }
+.stands li::before { border-radius: 50%; width: 6px; height: 6px; top: 18px; }
+.setup.best { background: var(--bg-1); border-color: var(--line); border-top: 3px solid var(--fill); }
+.hpick.lead { background: var(--bg-1); border-color: var(--line); box-shadow: inset 3px 0 0 var(--fill); }
+.hpick.pair { background: var(--bg-1); }
+.stats.two div.won { background: var(--glow); }
+.similar a:hover, .vslinks a:hover, .bestcell:hover, .hpick:hover, .tool:hover { transform: none; }
+.cta { box-shadow: none; border-radius: 8px; }
+.ghost-btn { border-radius: 8px; }
+.cardart.lg:hover, .cardart.xl:hover { transform: inherit; }
+.pools li { background: var(--bg-1); border-style: solid; }
+.bc-ic { background: var(--bg-2); }
+.ow-badge { border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; }
+.ow-badge .i { width: 12px; height: 12px; }
+.ow-terms i .i { width: 13px; height: 13px; vertical-align: -0.15em; color: var(--muted); }
+
+/* Home: hero, trust line, tools list, link lists, worked example */
+.home-hero { padding: 40px 0 26px; }
+.home-hero h1.display { font-size: clamp(38px, 4.8vw, 60px); line-height: 1.04; max-width: 15ch; }
+.hh-presets > span { font-size: 14px; color: var(--muted); }
+.hh-tag { box-shadow: var(--shadow-sm); border-radius: 8px; }
+.hh-tag span { font-family: var(--sans); font-weight: 700; }
+.trustline { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 15px; }
+.hp-val { font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; }
+.toolrows { border-top: 1px solid var(--line); }
+.toolrow { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.toolrow h3 { margin: 0 0 6px; font-size: 26px; }
+.toolrow p { margin: 0 0 10px; color: var(--text-2); max-width: 56ch; }
+.toolrow .go { color: var(--lime); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toolrow:hover h3 { color: var(--lime); }
+.toolrow .tool-vis { height: 140px; background: var(--bg-1); }
+.vis-calc b, .vis-wallet em { font-family: var(--sans); font-weight: 700; }
+.bestlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.bestlist li a { display: grid; grid-template-columns: 22px 150px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 2px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.bestlist li a .i { color: var(--lime); width: 20px; height: 20px; }
+.bestlist li a b { font-weight: 600; }
+.bestlist li a span { color: var(--muted); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bestlist li a:hover b { color: var(--lime); }
+.bestlist.pairs li a { grid-template-columns: 30px 30px minmax(0, 1fr); gap: 0; }
+.bestlist.pairs .cardart.xs { --w: 30px; }
+.bestlist.pairs .cardart + .cardart { margin-left: -8px; box-shadow: -2px 0 0 var(--bg); }
+.bestlist.pairs b { padding-left: 12px; }
+.more { margin: 12px 0 0; font-size: 15px; }
+.wk { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 36px; align-items: start; }
+.wk-copy p { margin: 0 0 14px; color: var(--text-2); max-width: 58ch; }
+.receipt { background: var(--bg-1); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; font-size: 15px; }
+.rc-head { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed var(--line-2); margin-bottom: 4px; }
+.rc-head .cardart.xs { --w: 40px; grid-row: span 2; }
+.rc-head small { color: var(--muted); font-size: 13px; }
+.rc-line, .rc-total, .rc-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.rc-line span small { display: block; color: var(--muted); font-size: 12.5px; }
+.rc-line b, .rc-total b, .rc-sub b { font-weight: 700; white-space: nowrap; }
+.rc-line b.neg { color: var(--bad); }
+.rc-total { border-bottom: 0; border-top: 2px solid var(--text); margin-top: 6px; font-weight: 700; font-size: 17px; }
+.rc-total b { color: var(--lime); font-size: 20px; }
+.rc-sub { border-bottom: 0; padding-top: 0; color: var(--muted); font-size: 14px; }
+.hsec.two-col .faq { max-width: none; }
+
+@media (max-width: 900px) {
+  .toolrow { grid-template-columns: 1fr; gap: 14px; }
+  .toolrow .tool-vis { order: -1; }
+  .wk { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .bestlist li a { grid-template-columns: 22px 1fr; }
+  .bestlist li a span { grid-column: 2; }
+}
+
+/* Issuer links (rankings index) and card-page questions */
+.issuerlinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.issuerlinks a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); color: var(--text); text-decoration: none; }
+.issuerlinks a:hover { border-color: var(--line-2); }
+.issuerlinks .cardart.xs { --w: 40px; }
+.issuerlinks small { display: block; color: var(--muted); font-size: 13px; }
+.cardfaq { margin-top: 40px; }
+.cardfaq h2 { margin-bottom: 4px; }
+@media (max-width: 640px) { .issuerlinks { grid-template-columns: 1fr; } }

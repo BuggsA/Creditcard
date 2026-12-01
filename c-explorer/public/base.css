@@ -1,121 +1,126 @@
 /*
  * CardCove design foundation, shared by the calculator (styles.css) and the guide pages (page.css):
- * color tokens for dark and light themes, type, card art, the theme toggle and the "cove" contours.
+ * fonts, color tokens for dark and light themes, type, card art, the theme toggle and the contours.
  *
+ * Type: Newsreader (headlines) and Schibsted Grotesk (everything else, with tabular figures for
+ * numbers), both self-hosted from /fonts (SIL Open Font License, see fonts/LICENSE-*.txt).
  * Theme: follows the device setting; the toggle stores an explicit choice as data-theme on <html>.
  */
+@font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+
 :root {
   color-scheme: dark;
-  --bg: #081014;
-  --bg-1: #0d171d;
-  --bg-2: #132029;
-  --bg-3: #192a35;
-  --line: #1e2e39;
-  --line-2: #33475a;
-  --grid: #162430;
-  --text: #e8eff2;
-  --text-2: #c3d0d8;
-  --muted: #8696a3;
-  --faint: #5a6c79;
+  --bg: #0d100f;
+  --bg-1: #141817;
+  --bg-2: #1b201e;
+  --bg-3: #232927;
+  --line: #262d2a;
+  --line-2: #3b4440;
+  --grid: #1e2422;
+  --text: #ecefed;
+  --text-2: #c7ceca;
+  --muted: #8d9792;
+  --faint: #5f6965;
   --lime: #b4f03c;          /* accent used as text/lines */
   --series: #b4f03c;        /* accent used for chart bars and lines */
   --fill: #b4f03c;          /* accent used as a background */
   --on-fill: #0a1406;       /* text on --fill */
-  --accent-line: #34501a;
-  --glow: rgba(180, 240, 60, .10);
-  --sky: #4cc3f5;
-  --violet: #b19cff;
-  --bad: #ff8a80;
-  --warn: #f8c04a;
-  --warn-bg: #3d2a05;
-  --warn-line: #5c4a12;
-  --bar-bg: #253543;
-  --header-bg: rgba(8, 16, 20, .86);
+  --accent-line: #3a5320;
+  --glow: #18200f;          /* flat accent tint (badges, highlighted rows) */
+  --sky: #5cc2ee;
+  --violet: #b4a2ff;
+  --bad: #ff8f84;
+  --warn: #f3c14f;
+  --warn-bg: #2c2208;
+  --warn-line: #5a4612;
+  --bar-bg: #2a312e;
+  --header-bg: rgba(13, 16, 15, .9);
   --scrim: rgba(0, 0, 0, .55);
-  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.35);
-  --shadow-sm: 0 6px 16px rgba(0,0,0,.35);
-  --contour: rgba(180, 240, 60, .07);
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sans: "Space Grotesk", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius: 14px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, .35);
+  --contour: rgba(180, 240, 60, .06);
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--sans);      /* numbers use the sans with tabular figures, not a code font */
+  --radius: 10px;
 }
-/* Light theme: warm sand paper, deep-green ink, the same lime as a fill. */
+/* Light theme: clean white paper, deep "money green" ink, lime only as a fill. */
 :root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f2ea;
-  --bg-1: #fffdf7;
-  --bg-2: #ecebe1;
-  --bg-3: #e3e2d6;
-  --line: #dcd9cb;
-  --line-2: #bdb9a7;
-  --grid: #e7e4d8;
-  --text: #13211c;
-  --text-2: #2f3d37;
-  --muted: #5f6b64;
-  --faint: #8a948d;
-  --lime: #3f6b0c;
-  --series: #78b41e;
-  --fill: #b4f03c;
-  --on-fill: #0f1d05;
-  --accent-line: #b9d98a;
-  --glow: rgba(140, 200, 40, .14);
-  --sky: #0b7fb3;
-  --violet: #6d4fd8;
-  --bad: #c2362b;
-  --warn: #8a5a00;
-  --warn-bg: #fbecc4;
-  --warn-line: #e6cf8e;
-  --bar-bg: #e2dfd2;
-  --header-bg: rgba(244, 242, 234, .88);
-  --scrim: rgba(20, 30, 25, .35);
-  --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 28px rgba(60, 55, 30, .10);
-  --shadow-sm: 0 4px 12px rgba(60, 55, 30, .12);
-  --contour: rgba(63, 107, 12, .09);
+    color-scheme: light;
+    --bg: #f6f7f5;
+    --bg-1: #ffffff;
+    --bg-2: #eff1ee;
+    --bg-3: #e6e9e5;
+    --line: #e0e3df;
+    --line-2: #c3c8c3;
+    --grid: #eceeeb;
+    --text: #121715;
+    --text-2: #333b37;
+    --muted: #5c6560;
+    --faint: #8b938e;
+    --lime: #2f6a12;
+    --series: #6fae1d;
+    --fill: #b4f03c;
+    --on-fill: #0f1d05;
+    --accent-line: #cfe3b5;
+    --glow: #f1f8e6;
+    --sky: #0b74a8;
+    --violet: #6a4fd0;
+    --bad: #b8352b;
+    --warn: #7d5200;
+    --warn-bg: #fdf3dc;
+    --warn-line: #ecd9a6;
+    --bar-bg: #e3e6e2;
+    --header-bg: rgba(246, 247, 245, .9);
+    --scrim: rgba(18, 24, 21, .35);
+    --shadow: 0 1px 2px rgba(18, 24, 21, .05);
+    --shadow-sm: 0 2px 6px rgba(18, 24, 21, .08);
+    --contour: rgba(47, 106, 18, .08);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #f4f2ea;
-    --bg-1: #fffdf7;
-    --bg-2: #ecebe1;
-    --bg-3: #e3e2d6;
-    --line: #dcd9cb;
-    --line-2: #bdb9a7;
-    --grid: #e7e4d8;
-    --text: #13211c;
-    --text-2: #2f3d37;
-    --muted: #5f6b64;
-    --faint: #8a948d;
-    --lime: #3f6b0c;
-  --series: #78b41e;
-    --fill: #b4f03c;
-    --on-fill: #0f1d05;
-    --accent-line: #b9d98a;
-    --glow: rgba(140, 200, 40, .14);
-    --sky: #0b7fb3;
-    --violet: #6d4fd8;
-    --bad: #c2362b;
-    --warn: #8a5a00;
-    --warn-bg: #fbecc4;
-    --warn-line: #e6cf8e;
-    --bar-bg: #e2dfd2;
-    --header-bg: rgba(244, 242, 234, .88);
-    --scrim: rgba(20, 30, 25, .35);
-    --shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 28px rgba(60, 55, 30, .10);
-    --shadow-sm: 0 4px 12px rgba(60, 55, 30, .12);
-    --contour: rgba(63, 107, 12, .09);
+      color-scheme: light;
+      --bg: #f6f7f5;
+      --bg-1: #ffffff;
+      --bg-2: #eff1ee;
+      --bg-3: #e6e9e5;
+      --line: #e0e3df;
+      --line-2: #c3c8c3;
+      --grid: #eceeeb;
+      --text: #121715;
+      --text-2: #333b37;
+      --muted: #5c6560;
+      --faint: #8b938e;
+      --lime: #2f6a12;
+      --series: #6fae1d;
+      --fill: #b4f03c;
+      --on-fill: #0f1d05;
+      --accent-line: #cfe3b5;
+      --glow: #f1f8e6;
+      --sky: #0b74a8;
+      --violet: #6a4fd0;
+      --bad: #b8352b;
+      --warn: #7d5200;
+      --warn-bg: #fdf3dc;
+      --warn-line: #ecd9a6;
+      --bar-bg: #e3e6e2;
+      --header-bg: rgba(246, 247, 245, .9);
+      --scrim: rgba(18, 24, 21, .35);
+      --shadow: 0 1px 2px rgba(18, 24, 21, .05);
+      --shadow-sm: 0 2px 6px rgba(18, 24, 21, .08);
+      --contour: rgba(47, 106, 18, .08);
   }
 }
 
 html { background: var(--bg); overflow-x: clip; }
-body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-variant-numeric: lining-nums; }
 ::selection { background: var(--fill); color: var(--on-fill); }
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
-/* Display type: an editorial serif for headlines, italic for the word that matters. */
-.serif, h1.display, .display { font-family: var(--serif); font-optical-sizing: auto; font-weight: 600; letter-spacing: -0.02em; }
-.display em, h1 em { font-style: italic; font-weight: 500; color: var(--lime); }
+/* Headlines: Newsreader, upright and plain. */
+.serif, h1.display, .display { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: lining-nums; }
+.display em, h1 em { font-style: normal; color: inherit; }
 
 /* ---------- Brand mark ---------- */
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; font-family: var(--serif); font-weight: 650; font-size: 21px; letter-spacing: -0.02em; }
@@ -163,7 +168,7 @@ body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font
   background: linear-gradient(135deg, #f8dd8a, #c99a33 55%, #f2d27a); box-shadow: inset 0 0 0 1px rgba(90,60,0,.35); }
 .cardart .ca-chip::before { content: ""; position: absolute; inset: 22% 0; border-top: 1px solid rgba(90,60,0,.35); border-bottom: 1px solid rgba(90,60,0,.35); }
 .cardart .ca-iss { display: block; margin: 0; color: inherit; position: absolute; left: 8%; top: 9%; font: 700 6.2cqw/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; opacity: .9; white-space: nowrap; }
-.cardart .ca-name { display: block; margin: 0; color: inherit; position: absolute; left: 8%; right: 30%; bottom: 9%; font: 500 6.4cqw/1.15 var(--sans); letter-spacing: .01em; opacity: .95; }
+.cardart .ca-name { display: block; margin: 0; color: inherit; position: absolute; left: 8%; right: 34%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; bottom: 9%; font: 500 6.4cqw/1.15 var(--sans); letter-spacing: .01em; opacity: .95; }
 .cardart .ca-net { position: absolute; right: 7%; bottom: 8%; font: italic 800 8cqw/1 var(--sans); letter-spacing: -.02em; opacity: .92; }
 .cardart .ca-net.mc { display: flex; width: 17cqw; height: 10.5cqw; }
 .cardart .ca-net.mc i { width: 10.5cqw; height: 10.5cqw; border-radius: 50%; background: #eb001b; opacity: .9; }
@@ -184,3 +189,22 @@ body { overflow-x: clip; background: var(--bg); color: var(--text); -webkit-font
   .cardart.lg, .cardart.xl { transition: transform .4s cubic-bezier(.2,.8,.2,1); }
   .cardart.lg:hover, .cardart.xl:hover { transform: rotate(-2deg) translateY(-4px); }
 }
+
+/* ---------- CardCove icons ---------- */
+.i .a { fill: currentColor; fill-opacity: .28; stroke: none; }
+.i .s { fill: currentColor; stroke: none; }
+/* Small marks drawn from the same set (used by CSS instead of text glyphs like ▲ ↓ + ▸). */
+:root {
+  --mk-up: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%205%2019.5%2017h-15z'%20fill='%23000'/%3E%3C/svg%3E");
+  --mk-arrow: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%204.5v15M6.5%2013.5%2012%2019l5.5-5.5'/%3E%3C/svg%3E");
+  --mk-chev: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m9%205.5%206.5%206.5L9%2018.5'/%3E%3C/svg%3E");
+  --mk-plus: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%205v14M5%2012h14'/%3E%3C/svg%3E");
+  --mk-minus: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012h14'/%3E%3C/svg%3E");
+}
+.mk { display: inline-block; width: .7em; height: .7em; background: currentColor; -webkit-mask: var(--mk) center / contain no-repeat; mask: var(--mk) center / contain no-repeat; vertical-align: .02em; }
+
+/* ---------- Natural pass (Dec 2026): plain labels, flat surfaces, upright wordmark ---------- */
+.brand { font-weight: 700; letter-spacing: -0.01em; }
+.brand b i { font-style: normal; font-weight: inherit; }
+.cardart.tilt, .cardart.tilt-r { transition: none; }
+.vs { font-style: normal !important; }

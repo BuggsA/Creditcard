@@ -22,9 +22,11 @@ const fullName = CC.fullName;
 const PAGES = JSON.parse(readFileSync("scripts/.cardcove-pages.json", "utf8"));
 const TOTAL = Object.values(DEFAULT_SPEND).reduce((a, b) => a + b, 0);
 
-const FONTS = `<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">`;
+const FONTS = ""; // fonts come from base.css, embedded below
 // The site's design tokens and card art, so previews match the pages (always the dark theme).
-const SITE_CSS = readFileSync(`${ROOT}/base.css`, "utf8").replace(/url\("\/icons\/contours\.svg"\)/g, `url("data:image/svg+xml;base64,${readFileSync(`${ROOT}/icons/contours.svg`).toString("base64")}")`);
+const fontData = (f) => `url("data:font/woff2;base64,${readFileSync(`${ROOT}/fonts/${f}`).toString("base64")}")`;
+const SITE_CSS = readFileSync(`${ROOT}/base.css`, "utf8")
+  .replace(/url\("\/fonts\/([a-z-]+\.woff2)"\)/g, (_, f) => fontData(f)).replace(/url\("\/icons\/contours\.svg"\)/g, `url("data:image/svg+xml;base64,${readFileSync(`${ROOT}/icons/contours.svg`).toString("base64")}")`);
 const CONTOURS = `url("data:image/svg+xml;base64,${readFileSync(`${ROOT}/icons/contours.svg`).toString("base64")}")`;
 const BASE = `${SITE_CSS}
   :root { --contours: ${CONTOURS}; }
