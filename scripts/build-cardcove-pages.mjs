@@ -170,7 +170,7 @@ const pairSlug = ([a, b]) => `${a}-vs-${b}`;
 const pairsFor = (c) => PAIRS.filter((p) => p.includes(c.id));
 
 // ---------- page shell ----------
-const THEME_BTN = `<button class="theme-btn" type="button" aria-label="Switch theme"><svg class="cove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><defs><clipPath id="cove-sky"><rect x="-2" y="-2" width="28" height="17.4"/></clipPath><mask id="cove-cut"><rect x="0" y="0" width="24" height="24" fill="#fff"/><circle cx="14.6" cy="8.4" r="3.3" fill="#000"/></mask></defs><g clip-path="url(#cove-sky)"><g class="cv-sun"><circle class="cv-disc" cx="12" cy="10.6" r="3.5"/><path class="cv-rays" d="M12 3.4v1.5M6.5 5.7l1.1 1.1M17.5 5.7l-1.1 1.1M4.4 10.6h1.5M18.1 10.6h1.5"/></g><g class="cv-moon"><circle class="cv-crescent" cx="12" cy="10.4" r="4.2" mask="url(#cove-cut)"/><circle class="cv-star s1" cx="5.6" cy="5.4" r=".75"/><circle class="cv-star s2" cx="19" cy="4.2" r=".6"/></g></g><path class="cv-wave w1" d="M-1.6 16.6c1.8 0 1.8-1.05 3.6-1.05s1.8 1.05 3.6 1.05 1.8-1.05 3.6-1.05 1.8 1.05 3.6 1.05 1.8-1.05 3.6-1.05 1.8 1.05 3.6 1.05 1.8-1.05 3.6-1.05"/><path class="cv-wave w2" d="M1.4 20c1.5 0 1.5-.9 3-.9s1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9"/><path class="cv-glint" d="M10.3 18.3h3.4"/></svg></button>`;
+const THEME_BTN = `<button class="theme-btn" type="button" aria-label="Switch theme"><span class="tc" aria-hidden="true"><span class="tc-sky"><svg class="tc-sun" viewBox="0 0 24 24" focusable="false"><circle class="tc-disc" cx="12" cy="12.8" r="3.9"/><path class="tc-rays" d="M12 4.3v1.9M6.4 7.1l1.3 1.3M17.6 7.1l-1.3 1.3"/></svg><svg class="tc-moon" viewBox="0 0 24 24" focusable="false"><path class="tc-crescent" d="M11.51 5.03A4.6 4.6 0 1 0 16.43 10.84A3.9 3.9 0 0 1 11.51 5.03Z"/><path class="tc-star" d="M18.7 2.5l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z"/></svg></span><svg class="tc-sea" viewBox="0 0 24 24" focusable="false"><path d="M2.5 18.4c1.6 0 1.6-1.1 3.2-1.1s1.6 1.1 3.2 1.1 1.6-1.1 3.2-1.1 1.6 1.1 3.2 1.1 1.6-1.1 3.2-1.1 1.6 1.1 3.2 1.1"/></svg></span></button>`;
 const NAV = [["/calculator/", "Calculator"], ["/wallet/", "Wallet builder"], ["/compare/", "Compare"], ["/best/", "Best cards"], ["/offers/", "Offer watch"], ["/stories/", "Stories"]];
 function page({ path, title, description, image = "/og/default.png", imageAlt = "CardCove ranks credit cards by what they're worth for your spending", jsonld, body, section = "", wide = false, scripts = [], ogType = "article", modified = UPDATED_ISO, head = "", mainClass = "" }) {
   // Every page is also described as a WebPage that belongs to the CardCove site, with its update date.
@@ -912,9 +912,7 @@ function homePage() {
   const [pair] = CC.bestCombos({ pool: PERSONAL, size: 2, limit: 1 });
   const pwr = CC.walletRewards(pair.group);
   const useFor = (c) => CATS.filter((k) => pwr.cats[k][0]?.card === c && S[k]).map(lc);
-  const fan = [keeper.c, best1.c, pair.cards.find((c) => c !== keeper.c && c !== best1.c) || nofee.c];
   const pick = (label, c, val, sub, href, cls = "") => `<a class="hpick ${cls}" href="${href}"><span class="pk-label">${label}</span><span class="hp-card">${CC.cardArt(c, "xs")}<b>${esc(c.name)}</b></span><span class="hp-val">${val}</span><span class="pk-sub">${sub}</span></a>`;
-  const presets = Object.entries(PROFILES).map(([p, sp]) => `<a href="${appLink(sp)}">${esc(p)} <small>${usd(CC.monthlyTotal(sp))}/mo</small></a>`).join("");
   const latest = CC.OFFER_LOG.filter((e) => e.kind !== "new").slice(0, 6);
   const top4 = personal.slice().sort((a, b) => b.v.year1 - a.v.year1).slice(0, 4);
   const max4 = top4[0].v.year1;
@@ -923,27 +921,42 @@ function homePage() {
   const exv = value(ex);
   const exCredits = ex.credits.reduce((t, x) => t + x.amount, 0);
   const body = `
-    <section class="home-hero contours">
-      <div class="hh-copy">
-        <h1 class="display">Find the credit card that's worth it for how you spend.</h1>
-        <p class="lead">CardCove prices every card in dollars for your own spending: the sign-up bonus, the rewards, the credits you'd really use, and the fee. Then it shows which cards work best together, and which one to use for what.</p>
-        <div class="hh-ctas">
-          <a class="cta" href="/calculator/">${CC.icon("sliders")} Price every card for my spending</a>
-          <a class="ghost-btn" href="/wallet/">Build my wallet</a>
-        </div>
-        <div class="hh-presets"><span>Or start from a household like yours:</span><div>${presets}</div></div>
+    <section class="route-lab" aria-labelledby="route-heading">
+      <div class="route-intro">
+        <div><h1 class="display" id="route-heading">Where should your next dollar go?</h1><p>Try a few credit cards together. See which one earns the most on each purchase, where spending caps kick in, and what is left after fees.</p></div>
+        <a href="/calculator/">Compare every card →</a>
       </div>
-      <div class="hh-art" aria-hidden="true">
-        <div class="fan">${fan.map((c, i) => `<a class="fan-${i}" href="/cards/${c.id}/" tabindex="-1">${CC.cardArt(c, "lg")}</a>`).join("")}</div>
-        <div class="hh-tag t1"><small>Most in year one</small><b>${esc(best1.c.name)}</b><span>${usd(best1.v.year1)}</span></div>
-        <div class="hh-tag t2"><small>Best pair, every year</small><b>${pair.cards.map((c) => esc(c.name)).join(" + ")}</b><span>${usd(pair.score)}/yr</span></div>
+      <div id="route-fallback" class="route-fallback"><p>Explore your spending and cards in the <a href="/wallet/">wallet builder</a> or <a href="/calculator/">calculator</a>.</p></div>
+      <div id="route-interactive" hidden>
+        <div class="route-toolbar">
+          <label>Start with <select id="route-profile" aria-label="Spending profile"><option value="">Custom spending</option></select></label>
+          <button type="button" id="route-reset">Reset example</button>
+          <span id="route-monthly" class="route-monthly"></span>
+        </div>
+        <div class="route-columnheads" aria-hidden="true"><span>Monthly spending</span><span>Where it goes</span><span>Try these cards</span></div>
+        <div class="route-board">
+          <div class="route-categories" id="route-categories" aria-label="Monthly spending categories"></div>
+          <div class="route-rivers" aria-hidden="true"><svg id="route-svg" viewBox="0 0 240 420" preserveAspectRatio="none"></svg><span>Line width = spending routed</span></div>
+          <div class="route-cards" id="route-cards" aria-label="Example wallet cards"></div>
+        </div>
+        <div class="route-detail" id="route-detail">
+          <div class="route-detail-control"><h2 id="route-detail-title">Groceries</h2><label for="route-range">Adjust this category <output for="route-range" id="route-range-out"></output></label><input type="range" id="route-range" min="0" max="1500" step="10" value="500" /><p>Try moving groceries above $500/month with Blue Cash Everyday to see its modeled annual cap.</p></div>
+          <div class="route-detail-result"><h3>Allocation in this category</h3><div id="route-allocations"></div><p id="route-detail-note"></p></div>
+        </div>
+        <div class="route-results">
+          <div class="route-net"><span>Estimated annual value</span><strong id="route-net"></strong><small>After fees · no welcome bonuses</small></div>
+          <dl class="route-math"><div><dt>Rewards</dt><dd id="route-rewards"></dd></div><div><dt>Credits counted</dt><dd id="route-credits"></dd></div><div><dt>Annual fees</dt><dd id="route-fees"></dd></div></dl>
+          <div class="route-actions"><label><input type="checkbox" id="route-credit-toggle"/> Include estimated usable credits</label><a class="cta" id="route-next" href="/wallet/">Explore additions to this wallet →</a></div>
+        </div>
+        <p class="route-fine">Example wallet, not a recommendation to apply. Estimates assume steady monthly spending and typical redemption values. Some merchant, portal, payment and credit conditions are not modeled. <a href="/about/">How the math works</a>.</p>
+        <p class="route-sr" id="route-status" role="status"></p>
       </div>
     </section>
 
-    <p class="trustline">${CARDS.length} cards from ${ISSUERS} issuers, each offer checked on the issuer's own site on ${esc(CC.AS_OF)}. No affiliate links and no paid placements, and your spending never leaves your browser.</p>
+    <p class="trustline">${CARDS.length} cards from ${ISSUERS} issuers, with issuer links and estimated values. No affiliate links or paid placements. Your spending stays in your browser. <a href="https://github.com/BuggsA/Creditcard">View source or report an issue.</a></p>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>Right now, for a typical household</h2><p>That's ${usd(TOTAL)} a month: ${CATS.filter((k) => S[k]).map((k) => `${lc(k)} ${usd(S[k])}`).join(", ")}. <a href="/calculator/">Use your own numbers</a>.</p></div>
+      <div class="hsec-head"><h2>A few starting points</h2><p>That's ${usd(TOTAL)} a month: ${CATS.filter((k) => S[k]).map((k) => `${lc(k)} ${usd(S[k])}`).join(", ")}. <a href="/calculator/">Use your own numbers</a>.</p></div>
       <div class="hpicks">
         ${pick("Most in year one", best1.c, usd(best1.v.year1), `incl. ${usd(best1.v.bonus)} bonus, ${usd(best1.c.annualFee)} fee`, `/cards/${best1.c.id}/`, "lead")}
         ${pick("Best to keep", keeper.c, `${usd(keeper.v.ongoing)}<small>/yr</small>`, `every year after the bonus, ${usd(keeper.c.annualFee)} fee`, `/cards/${keeper.c.id}/`)}
@@ -953,7 +966,7 @@ function homePage() {
     </section>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>Tools</h2></div>
+      <div class="hsec-head"><h2>More ways to explore</h2></div>
       <div class="toolrows">
         <a class="toolrow" href="/calculator/">
           <div class="tr-copy"><h3>Calculator</h3><p>Every card priced for your spending, side by side. Add the cards you already have and it shows what each new card would add.</p><span class="go">Open the calculator</span></div>
@@ -1029,7 +1042,7 @@ function homePage() {
   ] };
   // Links shared before the calculator moved (/#s=…) open it at its new address.
   const head = `\n  <script>if(/(^|[#&])(s|card|cmp|w)=/.test(location.hash.slice(1)))location.replace("/calculator/"+location.hash);</script>`;
-  return page({ path: "/", title: "CardCove: find the credit card that's worth it for you", description: `Every credit card priced in dollars for your spending: bonus, rewards, credits and fees. Compare ${CARDS.length} cards and build the best wallet.`, jsonld, body, wide: true, ogType: "website", head, mainClass: "home", section: "/" });
+  return page({ path: "/", title: "CardCove: find the credit card that's worth it for you", description: `Every credit card priced in dollars for your spending: bonus, rewards, credits and fees. Compare ${CARDS.length} cards and build the best wallet.`, jsonld, body, wide: true, ogType: "website", head, mainClass: "home", section: "/", scripts: ["/cards.js", "/wallet-playground.js"] });
 }
 
 // ---------- about & privacy ----------
