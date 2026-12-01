@@ -151,14 +151,14 @@
       "slug": "fee-line",
       "title": "The fee line",
       "dek": "How much you have to spend before each of 22 annual-fee cards beats a no-fee card.",
-      "date": "Nov 30, 2026",
+      "date": "Dec 1, 2026",
       "image": "/og/stories/fee-line.png"
     },
     {
       "slug": "credits-gap",
       "title": "The credits gap",
-      "dek": "$7,228 of advertised credits on 18 cards — and the 59% people realistically use.",
-      "date": "Nov 30, 2026",
+      "dek": "$8,752 of advertised credits on 20 cards — and the 53% people realistically use.",
+      "date": "Dec 1, 2026",
       "image": "/og/stories/credits-gap.png"
     }
   ]
