@@ -108,7 +108,7 @@
     $("#w-cm").value = state.creditMode;
     $("#w-have").innerHTML = `<option value="">+ Add a card you already have…</option>` +
       CARDS.filter((c) => !state.wallet.includes(c.id)).map((c) => `<option value="${c.id}">${esc(CC.fullName(c))}</option>`).join("");
-    $("#w-wallet").innerHTML = state.wallet.map(CC.byId).map((c) => `<button type="button" data-w="${c.id}" title="Remove">${chip(c)}${esc(c.name)} <span aria-hidden="true">×</span></button>`).join("");
+    $("#w-wallet").innerHTML = state.wallet.map(CC.byId).map((c) => `<button type="button" data-w="${c.id}" title="Remove">${chip(c)}${esc(c.name)} ${CC.icon("x")}</button>`).join("");
     $("#w-have-hint").hidden = state.wallet.length > 0;
   }
 
@@ -162,7 +162,7 @@
       const hub = CC.poolHub(c, group);
       if (!hub) return "";
       const P = CC.POOLS[CC.poolOf(c)];
-      return `<li>${CC.icon("link")} <span><b>Move ${esc(c.name)}'s rewards to your ${esc(hub.name)}</b> — they're worth ${+hub.pointValue.toFixed(2)}¢ each there instead of ${+c.pointValue.toFixed(2)}¢. ${esc(P.how)}</span></li>`;
+      return `<li>${CC.icon("link")} <span><b>Move ${esc(c.name)}'s rewards to your ${esc(hub.name)}</b>: they're worth ${+hub.pointValue.toFixed(2)}¢ each there instead of ${+c.pointValue.toFixed(2)}¢. ${esc(P.how)}</span></li>`;
     }).filter(Boolean);
   }
   function setupBlock(res, i, sp, keep, single) {
@@ -206,7 +206,7 @@
         <div class="setup-btns">
           <button type="button" class="cta" id="w-copy">${CC.icon("check")} Copy my cheat sheet</button>
           <button type="button" class="ghost" id="w-share">${CC.icon("link")} Share this setup</button>
-          <a class="ghost" href="/${calcHash(res)}">Open in the calculator</a>
+          <a class="ghost" href="/calculator/${calcHash(res)}">Open in the calculator</a>
         </div>
       </section>`;
   }
@@ -274,7 +274,7 @@
   async function shareLink(btn) {
     const url = location.href;
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ url, title: "My best credit card setup — CardCove" }); return; } catch (e) { if (e.name === "AbortError") return; }
+      try { await navigator.share({ url, title: "My best credit card setup on CardCove" }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
     copyText(url, btn, "Link copied");
   }

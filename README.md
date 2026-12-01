@@ -8,7 +8,7 @@ Three standalone prototypes of a "find the credit card for you" site. Each one h
 | [`b-matchmaker/`](b-matchmaker) | **Kindred** | Warm cream & coral, serif type, friendly copy. | 5-question quiz, one question per screen → one top pick with plain-English "why it fits you" → runners-up, head-to-head verdicts, full ranked list. |
 | [`c-explorer/`](c-explorer) | **CardCove** | Dark, data-dense, monospace numbers. For power users. | Enter your monthly spending (sliders/presets) + must-have toggles → sortable table of *your* dollar value per card, stacked value bars, expandable rows, compare dock that tells you what spending would flip the winner. See [CardCove features](#cardcove-features). |
 
-Prototypes A and B carry a `noindex` tag so search engines only index CardCove (`c-explorer`), the live site.
+Prototypes A and B carry a `noindex` tag so search engines only index CardCove (`c-explorer`), the live site. CardCove's home page is at `/` and its calculator at `/calculator/` (see [CardCove pages](#cardcove-pages)).
 
 ## Card data
 
@@ -20,6 +20,22 @@ The same file holds the **value engine** every page uses: single-card value, car
 - **APRs are not listed**, because they depend on the applicant. The sites say "Variable — set by issuer".
 - **Values are estimates**: `pointValue` is our cents-per-point estimate, `credits[].value` is a realistic share of each credit's face value, and `caps` / `firstYearFee` are counted in the math.
 - Re-check offers regularly (monthly is a reasonable cadence) and update `AS_OF` when you do.
+
+## CardCove pages
+
+| Address | What it is | Source |
+| --- | --- | --- |
+| `/` | Home page: hero, today's picks for a typical household, the three tools, Offer watch, rankings, comparisons, stories, method, FAQ | generated (`homePage` in `scripts/build-cardcove-pages.mjs`) |
+| `/calculator/` | The calculator (table of every card for your spending) | hand-written `c-explorer/public/calculator/index.html` + `app.js` |
+| `/wallet/` | Wallet builder | generated shell + `wallet.js` |
+| `/compare/`, `/compare/<a>-vs-<b>/` | Compare picker and 29 head-to-head pages | generated (+ `compare.js`) |
+| `/best/`, `/best/<slug>/` | Rankings | generated |
+| `/offers/` | Offer watch: welcome offers that changed, newest first | generated from `OFFER_LOG` in `shared/cards.js` |
+| `/cards/<id>/`, `/stories/…`, `/about/`, `/privacy/` | Card breakdowns, data stories, method, privacy | generated |
+
+The calculator used to live at `/`. Links shared before the move (`/#s=…`) still work: the home page forwards any address with calculator settings in it to `/calculator/` with the same settings.
+
+**When you re-check offers:** update the card in `shared/cards.js`, set `AS_OF`, and add a line per change to the top of `OFFER_LOG` (kind `up`, `down`, `easier`, `harder` or `new`, with short "was" and "now" terms). The home page and `/offers/` pick it up on the next build.
 
 ## CardCove features
 
@@ -41,16 +57,21 @@ Built around the questions people ask most on card forums (e.g. r/CreditCards' r
 
 ## CardCove: design
 
-- **Light and dark themes** follow the device setting; the sun/moon button stores a choice (`cc-theme` in local storage, applied in each page's head before it paints). All colors are tokens in `c-explorer/public/base.css` — edit them there, not in `styles.css` (calculator) or `page.css` (guide pages).
-- **Type:** Fraunces (serif) for headlines, with the key word in italic; Space Grotesk for the interface; JetBrains Mono for numbers.
-- **Card art:** `CC.cardArt(card, size)` in `shared/cards.js` draws each card in its own colors (chip, issuer, name, network) at `xs`/`sm`/`md`/`lg`/`xl`; text scales with the card and light cards get dark ink.
-- **Cove contours:** the topographic lines behind heroes (`class="contours"`, drawn from `icons/contours.svg`) are the brand's background motif.
-- Share images use the same tokens, card art and type (always the dark theme).
+- **Type:** Newsreader for headlines (upright, no italic accents) and Schibsted Grotesk for everything else, numbers included (tabular figures, no code font). Both are self-hosted from `c-explorer/public/fonts/` under the SIL Open Font License, preloaded on every page, so no request goes to Google.
+- **Icons:** CardCove's own set in `shared/cards.js` (`ICONS`, `CC.icon(name)`): 24×24, 1.6 stroke, round caps, each with one tinted solid detail (class `a`) that echoes the chip on the card art. Small marks drawn by CSS (sort arrows, win markers, +/−, toggles) use the same shapes (`--mk-*` in `base.css`) instead of text glyphs like ▲ or →.
+- **Card art:** `CC.cardArt(card, size)` draws each card in its own colors (chip, issuer, name, network) at `xs`/`sm`/`md`/`lg`/`xl`.
+- **Light and dark themes** follow the device setting; the sun/moon button stores a choice (`cc-theme`). All colors are tokens in `base.css`; edit them there, not in `styles.css` (calculator) or `page.css` (guide pages).
+- **Keeping it from looking machine-made.** We avoid the patterns people now read as "AI-generated": italic highlighted words in serif headlines, cream backgrounds, gradient glows, pill "kicker" chips, rows of three identical icon cards, uppercase letter-spaced labels everywhere, and a dash in every sentence. Prefer plain labels, flat surfaces with a rule or a border, real data in place of decoration (the worked example on the home page), and short sentences.
+- **Cove contours** (`icons/contours.svg`, class `contours`) are the one background motif.
 
 ## CardCove: search & sharing
 
 CardCove is built to be found in search and to look good when shared:
 
+- **Issuer pages** (`/issuers/<issuer>/`, for issuers with four or more cards): every card from that issuer ranked, the best combination within the issuer (the "Chase trifecta" question), and its application rules.
+- **Card pages answer common questions** from the card's data (worth the fee? credit score needed? sign-up bonus? foreign transaction fee?), marked up as `FAQPage`.
+- **Titles carry the month of the last data check** ("Best credit cards for groceries (December 2026)"), and descriptions stay under about 155 characters. `scripts/build-cardcove-pages.mjs` uses `fit()` and `fit155()` for that.
+- **Caching:** `c-explorer/public/_headers` caches fonts for a year and images for a week; CSS and JS are re-checked hourly.
 - **Guide pages search engines can read** — `c-explorer/public/cards/<id>/` (one "is it worth it?" breakdown per card), `c-explorer/public/best/` and `best/<slug>/` (best cards for groceries, dining, travel, hotels, airlines, cash back, flat rate, business, no annual fee, sign-up bonuses, 0% APR, no foreign fees and building credit) and `compare/<a>-vs-<b>/`. Each links into the calculator with the matching spending pre-filled.
 - **Facts of their own on every page** (the lesson from Paybook: Google holds back template pages that only restate terms) — card pages have a "What stands out" box (rank among all cards, the spending at which the fee pays off, credits advertised vs. counted, best partner card, points pooling), a value-by-spending chart against the best no-fee card, and ranks for five household types; comparison pages work out who wins for each household and what would flip it.
 - **Stories** (`/stories/`) — shareable data pieces: *The fee line* (break-even spending for every annual-fee card, with and without credits) and *The credits gap* (advertised credits vs. what people use). Each figure has `id="infographic"` and its own share image. This is what earns links.

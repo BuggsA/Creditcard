@@ -259,7 +259,7 @@
     document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", state.must.includes(b.dataset.m)));
     $("#wallet-add").innerHTML = `<option value="">+ Add a card you have…</option>` +
       CARDS.filter((c) => !state.wallet.includes(c.id)).map((c) => `<option value="${c.id}">${esc(c.issuer)} ${esc(c.name)}</option>`).join("");
-    $("#wallet").innerHTML = state.wallet.map(CC.byId).map((c) => `<button data-w="${c.id}" title="Remove">${esc(c.name)} <span>×</span></button>`).join("");
+    $("#wallet").innerHTML = state.wallet.map(CC.byId).map((c) => `<button data-w="${c.id}" title="Remove">${esc(c.name)} ${CC.icon("x")}</button>`).join("");
     $("#wallet-hint").hidden = state.wallet.length > 0;
     $("#clear-wallet").hidden = !state.wallet.length;
     $("#wallet-count").textContent = state.wallet.length ? `${state.wallet.length} added` : "optional";
@@ -306,7 +306,7 @@
     const text = lastBest
       ? `${lastBest.c.name} comes out on top for my spending on CardCove (${usd(lastBest.net)} in year one). See what each card is worth for yours:`
       : "See what each credit card is actually worth for your spending:";
-    shareLink({ url: location.href, title: "CardCove — my card rankings", text }, $("#share"));
+    shareLink({ url: location.href, title: "My card rankings on CardCove", text }, $("#share"));
   }
 
   // ---------- table ----------
@@ -378,7 +378,7 @@
           <td class="c-sel"><input type="checkbox" data-sel="${c.id}" ${state.selected.includes(c.id) ? "checked" : ""} aria-label="Compare ${esc(c.name)}"/></td>
           <td><div class="cname"><span class="rank">${i + 1}</span>${CC.cardArt(c, "xs")}<span><b>${esc(c.name)}${r.blocked524 ? `<span class="flag warn" title="You've opened 5+ cards in 24 months — Chase usually declines">5/24</span>` : ""}</b><small>${esc(c.issuer)}<span class="rtype"> · ${REWARD_TYPES[c.rewardType]}</span><span class="flag net">${c.network}</span>${c.business ? `<span class="flag net" title="Small-business card">Business</span>` : ""}</small><span class="mline"><span>Bonus <b>${r.bonus ? usd(r.bonus) : "—"}</b></span><span>Yr 2+ <b>${usd(r.ongoing)}</b>${beatsNoFee(r) ? " ▲" : ""}</span></span>${bar.replace('class="bar"', 'class="bar mbar"')}</span></div></td>
           <td class="num ${r.fee ? "" : "zero"}">${r.fee ? usd(r.fee) : "$0"}${c.firstYearFee === 0 && r.fee ? `<small class="yr1">$0 yr 1</small>` : ""}</td>
-          <td class="num ${r.bonus ? "" : "zero"}"${r.missedBonus ? ` title="Needs ${usd(CC.bonusMonthly(c))}/mo of spending — more than yours"` : ""}>${r.bonus ? usd(r.bonus) : r.missedBonus ? `<s>${usd(CC.bonusValue(r.a))}</s>` : "—"}</td>
+          <td class="num ${r.bonus ? "" : "zero"}"${r.missedBonus ? ` title="Needs ${usd(CC.bonusMonthly(c))}/mo of spending, more than yours"` : ""}>${r.bonus ? usd(r.bonus) : r.missedBonus ? `<s>${usd(CC.bonusValue(r.a))}</s>` : "—"}</td>
           <td class="num">${usd(r.rewards)}</td>
           <td class="num ${r.credits ? "" : "zero"}">${r.credits ? usd(r.credits) : "—"}</td>
           <td class="num net ${r.net < 0 ? "bad" : ""}">${usd(r.net)}</td>
@@ -443,7 +443,7 @@
         <span class="pk-card">${top.cards.map((c) => `${CC.cardArt(c, "xs")}`).join("")}<b>${top.cards.map((c) => esc(c.name)).join(" + ")}</b></span>
         <span class="pk-val mono">${usd(gain)}<small>/yr</small></span>
         <span class="pk-sub">${uses.join(" · ")}${pooled ? " · points pooled" : ""}</span>
-        <span class="pk-go">Build my wallet →</span>
+        <span class="pk-go">Build my wallet</span>
       </a>`;
   }
   $("#picks").addEventListener("click", (e) => {
@@ -466,7 +466,7 @@
     if (hub) return `<p><b>Points pooled:</b> with your ${esc(hub.name)}, this card's rewards are worth ${+hub.pointValue.toFixed(2)}¢ each instead of ${+r.a.pointValue.toFixed(2)}¢. ${esc(P.how)}</p>`;
     if (CC.isHub(c)) {
       const fed = wallet.filter((x) => P.feeders.includes(x.id));
-      if (fed.length) return `<p><b>Points pooled:</b> makes your ${list(fed.map((x) => esc(x.name)))} rewards worth ${+r.a.pointValue.toFixed(2)}¢ each — counted in what it adds. ${esc(P.how)}</p>`;
+      if (fed.length) return `<p><b>Points pooled:</b> makes your ${list(fed.map((x) => esc(x.name)))} rewards worth ${+r.a.pointValue.toFixed(2)}¢ each, and that's counted in what it adds. ${esc(P.how)}</p>`;
       return `<p><b>Pairs well with</b> ${list(names(P.feeders))}: ${esc(P.how)}</p>`;
     }
     return `<p><b>Pairs well with</b> ${list(names(P.hubs))}: its rewards become worth more. ${esc(P.how)}</p>`;
@@ -505,12 +505,12 @@
         ${c.earnNote ? `<div class="kv" style="border:0;color:var(--muted)">${esc(c.earnNote)}</div>` : ""}
       </div>
       <div><h4>Is it worth it?</h4>
-        ${feeVerdict(r) || `<div class="verdict"><b>No annual fee</b> — nothing to lose by keeping it open, which also helps your credit history.</div>`}
+        ${feeVerdict(r) || `<div class="verdict"><b>No annual fee.</b> Nothing to lose by keeping it open, which also helps your credit history.</div>`}
         <ul class="xlist">${pros.map((p) => `<li class="p">${esc(p)}</li>`).join("")}${c.notFor.map((p) => `<li class="m">${esc(p)}</li>`).join("")}</ul>
       </div>
       <div class="rules"><h4>Can I get it?</h4>
         <p><b>Credit:</b> ${CREDIT_TIERS[c.creditTier]}${c.secured ? ` · ${esc(c.secured)}` : ""}</p>
-        ${c.business ? `<p><b>Business card:</b> you apply as a business owner — freelancers and sole proprietors can usually use their own name and SSN.</p>` : ""}
+        ${c.business ? `<p><b>Business card:</b> you apply as a business owner. Freelancers and sole proprietors can usually use their own name and SSN.</p>` : ""}
         ${r.blocked524 ? `<p><b style="color:#fbbf24">Likely denied:</b> you've opened ${state.n524} cards in 24 months (Chase 5/24).</p>` : ""}
         <p><b>${esc(c.issuer)}:</b> ${esc(CC.issuerRule(c))}</p>
         <p><b>${c.network}:</b> ${esc(CC.networkNote(c))}</p>
@@ -550,7 +550,7 @@
     const sc = e.target.closest("[data-sharecard]");
     if (sc) {
       const c = CC.byId(sc.dataset.sharecard);
-      return shareLink({ url: `${location.origin}/cards/${c.id}/`, title: `${c.name} — is it worth it?`, text: `What the ${c.issuer} ${c.name} is really worth, in dollars:` }, sc);
+      return shareLink({ url: `${location.origin}/cards/${c.id}/`, title: `${c.name}: is it worth it?`, text: `What the ${c.issuer} ${c.name} is really worth, in dollars:` }, sc);
     }
     if (e.target.closest("a")) return;
     const row = e.target.closest("tr.row");
@@ -644,5 +644,6 @@
   const startCmp = (startParams.get("cmp") || "").split(",").filter((id) => CC.byId(id) && !state.wallet.includes(id)).slice(0, 3);
   if (startCmp.length) { state.selected = startCmp; state.dockMin = false; }
   render();
+  document.body.classList.add("ready");
   if (state.open) document.querySelector(`tr.row[data-id="${state.open}"]`)?.scrollIntoView({ block: "center" });
 })();

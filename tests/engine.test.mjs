@@ -101,3 +101,13 @@ test("scaleSpend keeps the mix and hits the total", () => {
   near(CC.monthlyTotal(s), 4140, "total");
   near(s.groceries / s.dining, CC.DEFAULT_SPEND.groceries / CC.DEFAULT_SPEND.dining, "mix");
 });
+
+test("offer watch entries point at real cards", () => {
+  const kinds = new Set(["up", "down", "easier", "harder", "new"]);
+  for (const e of CC.OFFER_LOG) {
+    assert.ok(CC.byId(e.id), `offer log: no card ${e.id}`);
+    assert.ok(kinds.has(e.kind), `offer log: kind ${e.kind}`);
+    assert.ok(!Number.isNaN(Date.parse(e.date)), `offer log: date ${e.date}`);
+    assert.ok(e.now, `offer log: ${e.id} needs "now"`);
+  }
+});
