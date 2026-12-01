@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/base.css?v=ef74f1aaa2" />
-  <link rel="stylesheet" href="/page.css?v=afab5b439a" />
+  <link rel="stylesheet" href="/page.css?v=eec67d91bc" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{SITE}}/#org","name":"CardCove","url":"{{SITE}}/","logo":"{{SITE}}/icons/icon-512.png","description":"An independent calculator that prices U.S. credit cards in dollars for your own spending. No affiliate links."},{"@type":"WebSite","@id":"{{SITE}}/#website","name":"CardCove","url":"{{SITE}}/","inLanguage":"en-US","publisher":{"@id":"{{SITE}}/#org"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does CardCove work out what a credit card is worth?","acceptedAnswer":{"@type":"Answer","text":"It adds up the card's sign-up bonus, the rewards it earns on the monthly spending you enter (respecting category caps), and a realistic share of its credits, then subtracts the annual fee. Points are valued at our estimates, and you can switch to cash-out (about 1¢) or transfer-partner (about 2¢) values."}},{"@type":"Question","name":"Is an annual-fee card worth it after the first year?","acceptedAnswer":{"@type":"Answer","text":"The calculator's Yr 2+ column shows each card's value every year after the bonus, and every card page shows the monthly spending at which its fee starts paying for itself compared with the best no-fee card."}},{"@type":"Question","name":"Which card should I get next if I already have some?","acceptedAnswer":{"@type":"Answer","text":"Add the cards you already have in the calculator or the wallet builder. CardCove then ranks each new card by what it adds on top of your wallet, including points you can pool (like Chase Freedom points moved to a Sapphire card). It also flags cards you're unlikely to be approved for, such as under Chase's 5/24 rule."}},{"@type":"Question","name":"How does CardCove make money?","acceptedAnswer":{"@type":"Answer","text":"It doesn't. No card issuer pays to be listed or ranked, and every “check the current offer” link goes straight to the issuer with no affiliate tracking."}},{"@type":"Question","name":"Does CardCove check my credit or store my spending?","acceptedAnswer":{"@type":"Answer","text":"No. CardCove is free, runs in your browser and never checks your credit. Your spending is saved only in your own browser and in the page address when you share a link."}}]},{"@type":"WebPage","@id":"{{SITE}}/","url":"{{SITE}}/","name":"CardCove: find the credit card that's worth it for you","description":"Every credit card priced in dollars for your spending: bonus, rewards, credits and fees. Compare 53 cards and build the best wallet.","inLanguage":"en-US","dateModified":"2026-12-01","isPartOf":{"@id":"{{SITE}}/#website"},"publisher":{"@id":"{{SITE}}/#org"},"primaryImageOfPage":"{{SITE}}/og/default.png"}]}</script>
 </head>
 <body>
@@ -46,42 +46,27 @@
   <nav class="mnav" aria-label="CardCove sections"><a href="/calculator/">Calculator</a><a href="/wallet/">Wallet builder</a><a href="/compare/">Compare</a><a href="/best/">Best cards</a><a href="/offers/">Offer watch</a><a href="/stories/">Stories</a></nav>
   <main class="wrap wide home">
 
-    <section class="route-lab" aria-labelledby="route-heading">
-      <div class="route-intro">
-        <div><h1 class="display" id="route-heading">Where should your next dollar go?</h1><p>Try a few credit cards together. See which one earns the most on each purchase, where spending caps kick in, and what is left after fees.</p></div>
-        <a href="/calculator/">Compare every card →</a>
+    <section class="home-hero contours">
+      <div class="hh-copy">
+        <h1 class="display">Find the credit card that's worth it for how you spend.</h1>
+        <p class="lead">CardCove prices every card in dollars for your own spending: the sign-up bonus, the rewards, the credits you'd really use, and the fee. Then it shows which cards work best together, and which one to use for what.</p>
+        <div class="hh-ctas">
+          <a class="cta" href="/calculator/"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.2h7.6M16.4 7.2H20M4 16.8h3.6M12.4 16.8H20"/><circle class="a" cx="14" cy="7.2" r="2.4"/><circle class="a" cx="10" cy="16.8" r="2.4"/><circle cx="14" cy="7.2" r="2.4"/><circle cx="10" cy="16.8" r="2.4"/></svg> Price every card for my spending</a>
+          <a class="ghost-btn" href="/wallet/">Build my wallet</a>
+        </div>
+        <div class="hh-presets"><span>Or start from a household like yours:</span><div><a href="/calculator/#s=100.250.0.0.80.20.400">Light <small>$850/mo</small></a><a href="/calculator/#s=300.500.80.100.150.40.900">Typical <small>$2,070/mo</small></a><a href="/calculator/#s=700.800.50.50.120.40.700">Foodie <small>$2,460/mo</small></a><a href="/calculator/#s=450.400.450.450.100.30.1200">Traveler <small>$3,080/mo</small></a><a href="/calculator/#s=900.900.400.400.250.60.4000">Big spender <small>$6,910/mo</small></a></div></div>
       </div>
-      <div id="route-fallback" class="route-fallback"><p>Explore your spending and cards in the <a href="/wallet/">wallet builder</a> or <a href="/calculator/">calculator</a>.</p></div>
-      <div id="route-interactive" hidden>
-        <div class="route-toolbar">
-          <label>Start with <select id="route-profile" aria-label="Spending profile"><option value="">Custom spending</option></select></label>
-          <button type="button" id="route-reset">Reset example</button>
-          <span id="route-monthly" class="route-monthly"></span>
-        </div>
-        <div class="route-columnheads" aria-hidden="true"><span>Monthly spending</span><span>Where it goes</span><span>Try these cards</span></div>
-        <div class="route-board">
-          <div class="route-categories" id="route-categories" aria-label="Monthly spending categories"></div>
-          <div class="route-rivers" aria-hidden="true"><svg id="route-svg" viewBox="0 0 240 420" preserveAspectRatio="none"></svg><span>Line width = spending routed</span></div>
-          <div class="route-cards" id="route-cards" aria-label="Example wallet cards"></div>
-        </div>
-        <div class="route-detail" id="route-detail">
-          <div class="route-detail-control"><h2 id="route-detail-title">Groceries</h2><label for="route-range">Adjust this category <output for="route-range" id="route-range-out"></output></label><input type="range" id="route-range" min="0" max="1500" step="10" value="500" /><p>Try moving groceries above $500/month with Blue Cash Everyday to see its modeled annual cap.</p></div>
-          <div class="route-detail-result"><h3>Allocation in this category</h3><div id="route-allocations"></div><p id="route-detail-note"></p></div>
-        </div>
-        <div class="route-results">
-          <div class="route-net"><span>Estimated annual value</span><strong id="route-net"></strong><small>After fees · no welcome bonuses</small></div>
-          <dl class="route-math"><div><dt>Rewards</dt><dd id="route-rewards"></dd></div><div><dt>Credits counted</dt><dd id="route-credits"></dd></div><div><dt>Annual fees</dt><dd id="route-fees"></dd></div></dl>
-          <div class="route-actions"><label><input type="checkbox" id="route-credit-toggle"/> Include estimated usable credits</label><a class="cta" id="route-next" href="/wallet/">Explore additions to this wallet →</a></div>
-        </div>
-        <p class="route-fine">Example wallet, not a recommendation to apply. Estimates assume steady monthly spending and typical redemption values. Some merchant, portal, payment and credit conditions are not modeled. <a href="/about/">How the math works</a>.</p>
-        <p class="route-sr" id="route-status" role="status"></p>
+      <div class="hh-art" aria-hidden="true">
+        <div class="fan"><a class="fan-0" href="/cards/amex-gold/" tabindex="-1"><span class="cardart lg ink-dark " style="--c1:#8a6a1f;--c2:#e3c06a" aria-hidden="true"><i class="ca-chip"></i><b class="ca-iss">American Express</b><span class="ca-name">Gold Card</span><span class="ca-net ">AMEX</span></span></a><a class="fan-1" href="/cards/chase-sapphire-reserve/" tabindex="-1"><span class="cardart lg  " style="--c1:#030712;--c2:#1e293b" aria-hidden="true"><i class="ca-chip"></i><b class="ca-iss">Chase</b><span class="ca-name">Sapphire Reserve</span><span class="ca-net ">VISA</span></span></a><a class="fan-2" href="/cards/amex-platinum/" tabindex="-1"><span class="cardart lg ink-dark " style="--c1:#6b7280;--c2:#d1d5db" aria-hidden="true"><i class="ca-chip"></i><b class="ca-iss">American Express</b><span class="ca-name">Platinum Card</span><span class="ca-net ">AMEX</span></span></a></div>
+        <div class="hh-tag t1"><small>Most in year one</small><b>Sapphire Reserve</b><span>$2,068</span></div>
+        <div class="hh-tag t2"><small>Best pair, every year</small><b>Platinum Card + Gold Card</b><span>$1,117/yr</span></div>
       </div>
     </section>
 
-    <p class="trustline">53 cards from 12 issuers, with issuer links and estimated values. No affiliate links or paid placements. Your spending stays in your browser. <a href="https://github.com/BuggsA/Creditcard">View source or report an issue.</a></p>
+    <p class="trustline">53 cards from 12 issuers, each offer checked on the issuer's own site on Dec 1, 2026. No affiliate links and no paid placements, and your spending never leaves your browser.</p>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>A few starting points</h2><p>That's $2,070 a month: dining $300, groceries $500, hotels $80, flights $100, gas $150, streaming $40, everything else $900. <a href="/calculator/">Use your own numbers</a>.</p></div>
+      <div class="hsec-head"><h2>Right now, for a typical household</h2><p>That's $2,070 a month: dining $300, groceries $500, hotels $80, flights $100, gas $150, streaming $40, everything else $900. <a href="/calculator/">Use your own numbers</a>.</p></div>
       <div class="hpicks">
         <a class="hpick lead" href="/cards/chase-sapphire-reserve/"><span class="pk-label">Most in year one</span><span class="hp-card"><span class="cardart xs  " style="--c1:#030712;--c2:#1e293b" aria-hidden="true"><i class="ca-chip"></i></span><b>Sapphire Reserve</b></span><span class="hp-val">$2,068</span><span class="pk-sub">incl. $1,500 bonus, $795 fee</span></a>
         <a class="hpick " href="/cards/amex-gold/"><span class="pk-label">Best to keep</span><span class="hp-card"><span class="cardart xs ink-dark " style="--c1:#8a6a1f;--c2:#e3c06a" aria-hidden="true"><i class="ca-chip"></i></span><b>Gold Card</b></span><span class="hp-val">$801<small>/yr</small></span><span class="pk-sub">every year after the bonus, $325 fee</span></a>
@@ -91,7 +76,7 @@
     </section>
 
     <section class="hsec">
-      <div class="hsec-head"><h2>More ways to explore</h2></div>
+      <div class="hsec-head"><h2>Tools</h2></div>
       <div class="toolrows">
         <a class="toolrow" href="/calculator/">
           <div class="tr-copy"><h3>Calculator</h3><p>Every card priced for your spending, side by side. Add the cards you already have and it shows what each new card would add.</p><span class="go">Open the calculator</span></div>
@@ -196,8 +181,6 @@
     <p>Offers checked Dec 1, 2026. Terms change often and many vary by applicant, so confirm with the issuer before applying. Values are estimates using our point valuations and a realistic share of each card's credits. CardCove never checks your credit. Not financial advice.</p>
     <p class="links"><a href="/">Home</a> · <a href="/calculator/">Calculator</a> · <a href="/wallet/">Wallet builder</a> · <a href="/compare/">Compare cards</a> · <a href="/offers/">Offer watch</a> · <a href="/stories/">Stories</a> · <a href="/about/">About &amp; how we rank</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
-  <script src="/cards.js?v=7c0ee4608e"></script>
-  <script src="/wallet-playground.js?v=d889be6c3e"></script>
   <script src="/theme.js?v=4d356cea14"></script>
 </body>
 </html>
