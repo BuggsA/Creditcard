@@ -12,5 +12,11 @@
     paint();
   });
   matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", paint);
+  // Safari restores pages from its back/forward cache: pick up a theme changed on another page.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    try { const t = localStorage.getItem("cc-theme"); if (t) root.dataset.theme = t; } catch (err) {}
+    paint();
+  });
   paint();
 })();
