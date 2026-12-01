@@ -279,7 +279,7 @@
             <div class="stat"><label>Est. year-one value</label><strong>${usd(CC.firstYearValue(c))}</strong></div>
           </div>
           <p class="meta">${esc(CC.bonusSentence(c))}.</p>
-          ${c.offerNote ? `<p class="note">${esc(c.offerNote)}</p>` : ""}
+          ${CC.offerNotes(c).map((n) => `<p class="note">${esc(n)}</p>`).join("")}
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
             <button class="btn" id="cmp-btn">${compare.includes(c.id) ? `${CC.icon("check")} Added to compare` : "+ Add to compare"}</button>
             <a class="btn ghost" href="${CC.issuerUrl(c)}" target="_blank" rel="noopener">Check current offer at ${esc(c.issuer)} ${CC.icon("external")}</a>
@@ -313,7 +313,7 @@
           <table class="tbl">
             <tr><td>Annual fee</td><td></td><td>${usd(c.annualFee)}${c.firstYearFee === 0 && c.annualFee ? " ($0 first year)" : ""}</td></tr>
             ${c.secured ? `<tr><td>Security deposit</td><td></td><td>${esc(c.secured)}</td></tr>` : ""}
-            <tr><td>Intro APR</td><td></td><td>${c.introApr ? `0% for ${c.introApr} months` : "None"}</td></tr>
+            <tr><td>Intro APR</td><td></td><td>${CC.introAprText(c) || "None"}</td></tr>
             <tr><td>Regular APR</td><td></td><td>Variable — set by ${esc(c.issuer)}</td></tr>
             <tr><td>Foreign transaction fee</td><td></td><td>${c.ftf ? (c.ftfRate || "3%") : "None"}</td></tr>
             <tr><td>Recommended credit</td><td></td><td>${CREDIT_TIERS[c.creditTier]}</td></tr>
@@ -363,7 +363,7 @@
         ["No foreign fees", (c) => (c.ftf ? "—" : "✓")],
       ]],
       ["Fine print", [
-        ["Intro APR", (c) => (c.introApr ? `0% · ${c.introApr} mo` : "None")],
+        ["Intro APR", (c) => CC.introAprText(c, true) || "None"],
         ["Security deposit", (c) => (c.secured ? "Required" : "—")],
       ]],
     ];

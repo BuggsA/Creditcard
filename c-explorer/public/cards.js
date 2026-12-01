@@ -11,6 +11,7 @@
  */
 (function () {
   const AS_OF = "Dec 1, 2026";
+  // Targeted accuracy review: issuer sources and modeling limitations in docs/card-accuracy-audit.md.
 
   const CATEGORIES = {
     dining: { label: "Dining", icon: "dining" },
@@ -149,8 +150,10 @@
   };
 
   // Credit helper: `value` is what a typical cardholder actually gets out of it
-  // (used in all value math); `amount` is the advertised face value.
-  const cr = (type, amount, label, ease, value = amount) => ({ type, amount, label, ease, value });
+  // (used in all value math); `amount` is the advertised face value. Credits whose
+  // terms mention an anniversary or first renewal (`renewalOnly`) aren't counted in
+  // year one; `excluded` credits (rotating categories) are listed but never counted.
+  const cr = (type, amount, label, ease, value = amount) => ({ type, amount, label, ease, value, renewalOnly: /anniversary|after first renewal/i.test(ease) });
 
   /*
    * pointValue = our estimated cents per point/mile (cash back = 1).
@@ -204,7 +207,7 @@
       earnNote: "5x on flights booked directly with airlines or Amex Travel (up to $500K/yr); 5x on prepaid hotels via Amex Travel.",
       caps: { airfare: 500000 },
       credits: [
-        cr("hotel", 600, "Hotel credit", "$300 twice a year on prepaid Fine Hotels + Resorts / Hotel Collection stays", 300),
+        cr("hotel", 600, "Hotel credit", "$300 twice a year on prepaid Fine Hotels + Resorts / Hotel Collection stays; Hotel Collection requires 2 nights, and FHR credit requires 2 nights beginning Jan 1, 2027", 300),
         cr("dining", 400, "Resy dining credit", "$100 each quarter at U.S. Resy restaurants", 200),
         cr("other", 300, "Digital entertainment credit", "$25/month on select streaming & news subscriptions", 150),
         cr("airline", 200, "Airline fee credit", "Incidental fees on one airline you choose", 100),
@@ -238,12 +241,12 @@
       notFor: ["People who won't use monthly credits: the fee is $325"],
     },
     {
-      id: "capital-one-venture-x", network: "Visa/Mastercard", name: "Venture X", issuer: "Capital One",
+      id: "capital-one-venture-x", network: "Visa", name: "Venture X", issuer: "Capital One",
       colors: ["#0f172a", "#334155"], annualFee: 395, creditTier: "excellent", rewardType: "points", pointValue: 1.4,
       bonus: { amount: 75000, unit: "miles", spend: 4000, months: 3 },
       earn: { other: 2 },
-      offerNote: "Capital One's page didn't show a public offer on Dec 1, 2026; 75,000 miles after $4,000 is its standard offer.",
-      earnNote: "10x on hotels & rental cars and 5x on flights booked through Capital One Travel.",
+      offerNote: "Public offer: 75,000 miles after $4,000; confirm the application terms.",
+      earnNote: "10x on hotels & rental cars and 5x on flights & vacation rentals booked through Capital One Travel.",
       credits: [
         cr("travel", 300, "Capital One Travel credit", "On bookings through Capital One Travel", 250),
         cr("travel", 100, "10,000 anniversary miles", "Deposited every account anniversary", 140),
@@ -282,10 +285,10 @@
       colors: ["#1e1b4b", "#4338ca"], annualFee: 95, creditTier: "good", rewardType: "points", pointValue: 1,
       bonus: { amount: 60000, unit: "points", spend: 4000, months: 3 },
       earn: { airfare: 2, hotels: 2, dining: 2, other: 1.5 },
-      earnNote: "Bank of America Preferred Rewards members earn 25–75% more points.",
+      earnNote: "Eligible BofA Rewards members earn 10–75% more points.",
       credits: [cr("airline", 100, "Airline incidental credit", "Seat upgrades, bag fees and in-flight purchases", 75)],
       perks: ["global_entry"], ftf: false, introApr: 0,
-      bestFor: ["1.5x on everything plus 2x travel and dining", "Bank of America customers: Preferred Rewards boosts earnings"],
+      bestFor: ["1.5x on everything plus 2x travel and dining", "Bank of America customers: BofA Rewards boosts earnings"],
       notFor: ["Transferring points to airlines: it has no transfer partners"],
     },
     {
@@ -301,9 +304,10 @@
     },
     {
       id: "capital-one-ventureone", network: "Visa/Mastercard", name: "VentureOne Rewards", issuer: "Capital One",
-      colors: ["#1e3a5f", "#5b8cc2"], annualFee: 0, creditTier: "good", rewardType: "points", pointValue: 1.4,
+      colors: ["#1e3a5f", "#5b8cc2"], annualFee: 0, creditTier: "excellent", rewardType: "points", pointValue: 1.4,
       bonus: { amount: 20000, unit: "miles", spend: 500, months: 3 },
       offerNote: "Some 2026 offers added a $100 Capital One Travel credit.",
+      eligibilityNote: "Offer shown is the excellent-credit version; good-credit versions may have no welcome bonus or introductory APR.",
       earn: { other: 1.25 },
       earnNote: "5x on hotels and rental cars booked through Capital One Travel.",
       credits: [], perks: [], ftf: false, introApr: 15,
@@ -317,9 +321,9 @@
       colors: ["#5a1a1a", "#a0412d"], annualFee: 95, creditTier: "good", rewardType: "hotel", pointValue: 0.7,
       bonus: { amount: 3, unit: "free nights", spend: 3000, months: 3, value: 700, label: "3 free nights" },
       offerNote: "Each of the 3 free nights is worth up to 50,000 points.",
-      earn: { hotels: 6, groceries: 3, gas: 3, dining: 3, other: 2 },
+      earn: { groceries: 3, gas: 3, dining: 3, other: 2 },
       earnNote: "6x at Marriott hotels; 3x on groceries, gas & dining applies to the first $6,000 combined each year.",
-      caps: { groceries: 2000, gas: 2000, dining: 2000 },
+      sharedCaps: [{ categories: ["groceries", "gas", "dining"], limit: 6000 }],
       capRate: 2,
       credits: [
         cr("hotel", 245, "Annual free night", "A free night (up to 35,000 points) every anniversary", 200),
@@ -334,7 +338,7 @@
       colors: ["#0a2240", "#1d4f91"], annualFee: 150, creditTier: "good", rewardType: "hotel", pointValue: 0.5,
       bonus: { amount: 130000, unit: "points", spend: 3000, months: 6, value: 790, label: "130,000 points + a free night" },
       offerNote: "Offer ends Jan 13, 2027. We count the free night at about $140.",
-      earn: { hotels: 12, dining: 6, groceries: 6, gas: 6, other: 3 },
+      earn: { dining: 6, groceries: 6, gas: 6, other: 3 },
       earnNote: "12x at Hilton properties; 6x at U.S. restaurants, supermarkets and gas stations.",
       credits: [cr("hotel", 200, "Hilton credit", "$50 each quarter at Hilton properties", 100)],
       perks: ["elite_status"], ftf: false, introApr: 0,
@@ -346,7 +350,7 @@
       colors: ["#3b2a1a", "#8c6a43"], annualFee: 95, creditTier: "good", rewardType: "hotel", pointValue: 1.5,
       bonus: { amount: 4, unit: "free nights", spend: 5000, months: 3, value: 650, label: "4 free nights" },
       offerNote: "4 free nights at any Category 1–4 Hyatt hotel; we count about $160 each.",
-      earn: { hotels: 4, dining: 2, airfare: 2, other: 1 },
+      earn: { dining: 2, airfare: 2, other: 1 },
       earnNote: "4x at Hyatt; 2x on restaurants, airline tickets bought direct, transit and gyms.",
       credits: [cr("hotel", 150, "Annual free night", "A Category 1–4 free night every anniversary", 125)],
       perks: ["free_night", "elite_status"], ftf: false, introApr: 0,
@@ -359,7 +363,7 @@
       colors: ["#0a2a4a", "#3d7cc9"], annualFee: 0, creditTier: "good", rewardType: "hotel", pointValue: 0.5,
       bonus: { amount: 70000, unit: "points", spend: 2000, months: 6, value: 470, label: "70,000 points + a free night" },
       offerNote: "Offer ends Jan 13, 2027. We count the free night at about $120.",
-      earn: { hotels: 7, dining: 5, groceries: 5, gas: 5, other: 3 },
+      earn: { dining: 5, groceries: 5, gas: 5, other: 3 },
       earnNote: "7x at Hilton; 5x at U.S. restaurants, U.S. supermarkets and U.S. gas stations; 3x elsewhere.",
       credits: [], perks: ["elite_status"], ftf: false, introApr: 0,
       bestFor: ["Hilton points with no annual fee", "Automatic Hilton Silver status"],
@@ -369,8 +373,8 @@
       id: "ihg-premier", network: "Mastercard", name: "IHG One Rewards Premier", issuer: "Chase",
       colors: ["#123b2c", "#2f8a5f"], annualFee: 150, creditTier: "good", rewardType: "hotel", pointValue: 0.5,
       bonus: { amount: 140000, unit: "points", spend: 3000, months: 3 },
-      offerNote: "Plus 10,000 points for adding an authorized user in the first 3 months. Reports say the annual fee rose from $99 to $150 in October 2026.",
-      earn: { hotels: 10, airfare: 5, dining: 5, groceries: 5, gas: 5, other: 3 },
+      offerNote: "Plus 10,000 points for adding an authorized user in the first 3 months. Current issuer listing confirms a $150 annual fee.",
+      earn: { airfare: 5, dining: 5, groceries: 5, gas: 5, other: 3 },
       earnNote: "10x at IHG hotels; 5x on flights booked direct, car rentals, dining, grocery stores and gas stations; 3x on everything else.",
       credits: [cr("hotel", 200, "Annual free night", "A free night (up to 40,000 points) every anniversary", 150)],
       perks: ["free_night", "elite_status", "global_entry"], ftf: false, introApr: 0,
@@ -384,11 +388,11 @@
       colors: ["#7a5b14", "#c9a04a"], annualFee: 150, firstYearFee: 0, creditTier: "good", rewardType: "airline", pointValue: 1.1,
       bonus: { amount: 80000, unit: "miles", spend: 2000, months: 6 },
       offerNote: "Amex shows offers “as high as 80,000 miles” and reveals yours when you apply.",
-      earn: { airfare: 2, dining: 2, groceries: 2, other: 1 },
+      earn: { dining: 2, groceries: 2, other: 1 },
       earnNote: "2x on Delta purchases, restaurants and U.S. supermarkets. A $200 Delta flight credit after $10,000 of spending in a calendar year.",
       credits: [
         cr("hotel", 100, "Delta Stays credit", "On prepaid hotels booked through Delta Stays", 50),
-        cr("other", 120, "Rideshare credit", "Up to $10 a month on U.S. rideshare", 60),
+        cr("other", 120, "Rideshare credit", "Up to $10 a month on eligible U.S. rideshare after first renewal", 60),
       ],
       perks: ["free_bag", "priority_boarding"], ftf: false, introApr: 0,
       bestFor: ["Delta flyers: a free checked bag saves $70+ per round trip", "$0 annual fee the first year"],
@@ -399,8 +403,8 @@
       colors: ["#002244", "#0a5ab8"], annualFee: 150, firstYearFee: 0, creditTier: "good", rewardType: "airline", pointValue: 1.2,
       bonus: { amount: 70000, unit: "miles", spend: 3000, months: 3 },
       offerNote: "Plus 10,000 miles for adding an authorized user in the first 3 months.",
-      earn: { airfare: 2, dining: 2, hotels: 2, other: 1 },
-      earnNote: "Higher rates on eligible United purchases; 2x on dining and hotels booked direct.",
+      earn: { dining: 2, hotels: 2, other: 1 },
+      earnNote: "3x on eligible United purchases; 2x on dining and hotels booked direct.",
       credits: [cr("hotel", 100, "United Hotels credit", "Two $50 credits on prepaid United Hotels bookings", 50)],
       perks: ["free_bag", "priority_boarding", "global_entry"], ftf: false, introApr: 0,
       bestFor: ["United flyers: free first bag for you and a companion", "Two United Club passes every year"],
@@ -412,7 +416,7 @@
       colors: ["#0b2545", "#8da9c4"], annualFee: 99, firstYearFee: 0, creditTier: "good", rewardType: "airline", pointValue: 1.3,
       bonus: { amount: 50000, unit: "miles", spend: 2500, months: 3 },
       offerNote: "Citi lists the annual fee rising to $150 on Jan 24, 2027.",
-      earn: { airfare: 2, dining: 2, gas: 2, other: 1 },
+      earn: { dining: 2, gas: 2, other: 1 },
       earnNote: "2x on American Airlines purchases, restaurants and gas stations.",
       credits: [], perks: ["free_bag", "priority_boarding"], ftf: false, introApr: 0,
       bestFor: ["American Airlines flyers: free first bag for you and up to 4 companions", "$0 annual fee the first year"],
@@ -445,15 +449,16 @@
       colors: ["#0f3b63", "#4a90c2"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 200, unit: "usd", spend: 1500, months: 6 },
       earn: { other: 2 },
-      earnNote: "1% when you buy plus 1% when you pay. 0% intro APR for 12 months on purchases and 18 months on balance transfers.",
-      credits: [], perks: [], ftf: true, introApr: 12,
+      earnNote: "1% when you buy plus 1% when you pay; 5% total on eligible hotels, car rentals and attractions through Citi Travel. 18-month balance transfer offer; some application offers also include 12 months on purchases. Check specific terms.",
+      credits: [], perks: [], ftf: true, introApr: 0, balanceTransferApr: 18,
       bestFor: ["Flat 2% back", "Moving a balance: 0% on transfers for 18 months"],
-      notFor: ["New purchases you want to pay off slowly: no 0% on purchases"],
+      notFor: ["New purchases unless your specific offer includes a purchase intro APR"],
     },
     {
       id: "capital-one-savor", network: "Visa/Mastercard", name: "Savor Cash Rewards", issuer: "Capital One",
-      colors: ["#4a1d1d", "#b5543a"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      colors: ["#4a1d1d", "#b5543a"], annualFee: 0, creditTier: "excellent", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 200, unit: "usd", spend: 500, months: 3 },
+      eligibilityNote: "Offer shown is the excellent-credit version; good-credit versions may have no welcome bonus or introductory APR.",
       earn: { dining: 3, groceries: 3, streaming: 3, other: 1 },
       earnNote: "3% on dining, entertainment, popular streaming and groceries (not superstores like Walmart/Target).",
       credits: [], perks: [], ftf: false, introApr: 12,
@@ -462,8 +467,9 @@
     },
     {
       id: "capital-one-quicksilver", network: "Visa/Mastercard", name: "Quicksilver", issuer: "Capital One",
-      colors: ["#3f3f46", "#a1a1aa"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      colors: ["#3f3f46", "#a1a1aa"], annualFee: 0, creditTier: "excellent", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 200, unit: "usd", spend: 500, months: 3 },
+      eligibilityNote: "Offer shown is the excellent-credit version; good-credit versions may have no welcome bonus or introductory APR.",
       earn: { other: 1.5 },
       credits: [], perks: [], ftf: false, introApr: 15,
       bestFor: ["Simple 1.5% back with no foreign fees", "0% intro APR for 15 months"],
@@ -487,8 +493,8 @@
       colors: ["#1f1f1f", "#7f1d1d"], annualFee: 0, creditTier: "good", rewardType: "points", pointValue: 1,
       bonus: { amount: 20000, unit: "points", spend: 1000, months: 3 },
       earn: { dining: 3, gas: 3, airfare: 3, hotels: 3, streaming: 3, other: 1 },
-      earnNote: "3x on restaurants, travel, gas & EV charging, transit, popular streaming and phone plans.",
-      credits: [], perks: ["cell_protection"], ftf: false, introApr: 0,
+      earnNote: "3x on restaurants, travel, gas & EV charging, transit, popular streaming and phone plans. 0% intro APR on purchases for 12 months.",
+      credits: [], perks: ["cell_protection"], ftf: false, introApr: 12,
       bestFor: ["The best no-fee card for travel and dining categories", "Using abroad: no foreign fees"],
       notFor: ["Big grocery spenders: groceries earn 1x"],
     },
@@ -498,19 +504,19 @@
       colors: ["#0f2a52", "#2f6fd6"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 200, unit: "usd", spend: 500, months: 3 },
       earn: { dining: 3, other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$100/yr. 3% on dining and drugstores; 5% on Chase Travel.",
-      credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: ["cell_protection"], ftf: false, introApr: 15,
+      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required). Rotating rewards are excluded from estimates unless spending is known. 3% on dining and drugstores; 5% on Chase Travel.",
+      credits: [{ ...cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 0), excluded: true }], perks: ["cell_protection"], ftf: false, introApr: 15,
       bestFor: ["People happy to activate 5% categories each quarter", "Pairing with a Sapphire card for more value"],
       notFor: ["Anyone who wants zero effort: use Freedom Unlimited", "Simple earning: only 1% outside its categories"],
     },
     {
       id: "discover-it-cash-back", network: "Discover", name: "Discover it Cash Back", issuer: "Discover",
       colors: ["#7c2d12", "#fb923c"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
-      bonus: { amount: 1, unit: "match", spend: 500, months: 3, value: 500, label: "$200 + Cashback Match" },
-      offerNote: "A $200 bonus after $500 in 3 months, plus Cashback Match, which doubles all the cash back you earn in your first year (we estimate about $300 for typical spending).",
+      bonus: { amount: 1, unit: "match", spend: 500, months: 3, matchExtra: 200, label: "$200 + Cashback Match" },
+      offerNote: "A $200 bonus after $500 in 3 months, plus Cashback Match, which doubles all the cash back you earn in your first year (estimated from your eligible spending).",
       earn: { other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$100/yr.",
-      credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 100)], perks: [], ftf: false, introApr: 15,
+      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required). Rotating rewards are excluded from estimates unless spending is known.",
+      credits: [{ ...cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate (e.g. dining, groceries, gas, Amazon)", 0), excluded: true }], perks: [], ftf: false, introApr: 15,
       bestFor: ["First-year Cashback Match doubles your rewards", "No foreign transaction fees"],
       notFor: ["Travelers abroad: Discover acceptance is limited outside the U.S."],
     },
@@ -532,9 +538,9 @@
       bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
       earn: { dining: 3, groceries: 2, other: 1 },
       earnNote: "3% in a category you choose (we assume dining; also gas, online shopping, travel, drugstores or home improvement) and 2% at grocery stores and wholesale clubs, on up to $2,500 combined a quarter. 6% in the choice category the first year.",
-      caps: { dining: 6000, groceries: 4000 },
+      sharedCaps: [{ categories: ["dining", "groceries"], limit: 10000 }], firstYearEarn: { dining: 6 },
       credits: [], perks: [], ftf: true, introApr: 15,
-      bestFor: ["Picking your own 3% category: change it monthly", "Bank of America Preferred Rewards members (up to 75% more)"],
+      bestFor: ["Picking your own 3% category: change it monthly", "Eligible BofA Rewards members (10–75% more)"],
       notFor: ["Big spenders: the $2,500 quarterly cap fills quickly"],
     },
     {
@@ -552,7 +558,7 @@
       colors: ["#1f2937", "#e11d48"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 0, unit: "usd", spend: 0, months: 0 },
       earn: { gas: 4, dining: 3, airfare: 3, hotels: 3, other: 1 },
-      earnNote: "4% on gas and EV charging (up to $7,000 a year), 3% on dining and travel, 2% at Costco. Rewards arrive once a year as a certificate redeemable at Costco.",
+      earnNote: "5% on Costco gas and 4% on other eligible gas and EV charging, up to $7,000 combined annually, then 1%; model assumes other eligible gas, 3% on dining and travel, 2% at Costco. Rewards arrive once a year as a certificate redeemable at Costco.",
       caps: { gas: 7000 },
       credits: [], perks: ["purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Costco members: 2% at Costco, and it works in Costco warehouses (Visa only)", "Big gas spenders: 4% on up to $7,000 a year"],
@@ -572,14 +578,14 @@
     {
       id: "discover-it-secured", network: "Discover", name: "Discover it Secured", issuer: "Discover",
       colors: ["#7c2d12", "#f97316"], annualFee: 0, creditTier: "fair", rewardType: "cashback", pointValue: 1,
-      bonus: { amount: 1, unit: "match", spend: 0, months: 12, value: 250, label: "Cashback Match" },
-      offerNote: "Cashback Match doubles all the cash back you earn in your first year; we estimate about $250 for typical spending.",
-      earn: { other: 1 },
-      earnNote: "5% on rotating quarterly categories (up to $1,500 a quarter, activation required), which we count as a realistic ≈$75/yr; 1% on everything else.",
-      secured: "Refundable deposit as low as $49 for a credit line of at least $200",
-      credits: [cr("other", 240, "Rotating 5% categories", "Extra 4% on up to $1,500 a quarter in categories you activate", 75)], perks: ["limit_review"], ftf: false, introApr: 0,
+      bonus: { amount: 1, unit: "match", spend: 0, months: 12, label: "Cashback Match" },
+      offerNote: "Cashback Match doubles all the cash back you earn in your first year; estimated from modeled eligible rewards.",
+      earn: { dining: 2, gas: 2, other: 1 }, sharedCaps: [{ categories: ["dining", "gas"], limit: 4000 }],
+      earnNote: "2% on gas and restaurants on up to $1,000 combined per quarter, then 1%; 1% elsewhere. Estimates assume steady monthly spending.",
+      secured: "Refundable deposit of $49, $99 or $200 depending on creditworthiness for a credit line starting at $200",
+      credits: [], perks: ["limit_review"], ftf: false, introApr: 0,
       bestFor: ["Building credit while still earning cash back", "Reviews for an upgrade starting at month 7"],
-      notFor: ["Anyone who can't set aside a refundable deposit (from $49)"],
+      notFor: ["Anyone who can't set aside a refundable deposit"],
     },
     {
       id: "capital-one-platinum-secured", network: "Visa/Mastercard", name: "Platinum Secured", issuer: "Capital One",
@@ -617,18 +623,18 @@
       bonus: { amount: 200, unit: "usd", spend: 0, months: 0, when: "on approval", label: "$200 Amazon gift card" },
       offerNote: "Paid as an Amazon gift card on approval, for Prime members only. The amount has ranged from $100 to $250 depending on the season.",
       earn: { dining: 2, gas: 2, other: 1 },
-      earnNote: "5% at Amazon, Whole Foods and Chase Travel with a Prime membership (3% without); 2% at restaurants, gas stations and on local transit and commuting.",
-      credits: [cr("other", 96, "Extra 4% at Amazon & Whole Foods", "Counted at about $200 a month of Amazon and Whole Foods spending", 96)],
+      earnNote: "5% at Amazon, Whole Foods and Chase Travel with an eligible Prime membership (Amazon Visa is a separate no-Prime product earning 3%); 2% at restaurants, gas stations and on local transit and commuting.",
+      credits: [],
       perks: ["purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Prime members who shop at Amazon or Whole Foods every month", "A no-fee card with no foreign transaction fees"],
-      notFor: ["People without Prime ($139/yr): the rate drops to 3%", "Anyone who rarely shops at Amazon"],
+      notFor: ["People without eligible Prime membership: consider the Amazon Visa instead", "Anyone who rarely shops at Amazon"],
     },
     {
       id: "apple-card", network: "Mastercard", name: "Apple Card", issuer: "Goldman Sachs",
       colors: ["#e5e7eb", "#ffffff"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 0, unit: "usd", spend: 0, months: 0 },
-      earn: { other: 2 },
-      earnNote: "2% Daily Cash when you pay with Apple Pay (counted on all spending here); only 1% with the physical card. 3% at Apple and a changing list of partner merchants. Needs an iPhone.",
+      earn: { other: 1 },
+      earnNote: "2% Daily Cash when you pay with Apple Pay (not assumed in generic spending estimates); only 1% with the physical card. 3% at Apple and a changing list of partner merchants. Needs an iPhone.",
       credits: [], perks: [], ftf: false, introApr: 0,
       bestFor: ["iPhone users who pay with Apple Pay almost everywhere", "Simple cash back paid daily, with no fees at all"],
       notFor: ["Anyone without an iPhone", "Shops that don't take Apple Pay: the physical card earns just 1%"],
@@ -639,9 +645,9 @@
       bonus: { amount: 200, unit: "usd", spend: 0, months: 0, when: "on approval", label: "$200 Bilt Cash" },
       offerNote: "The bonus is Bilt Cash, which you spend through Bilt (for example to unlock points on rent) rather than withdraw as cash.",
       earn: { dining: 3, airfare: 2, hotels: 2, other: 1 },
-      earnNote: "3x on dining or groceries (you pick one for the year: groceries capped at $25K/yr; dining counted here); 2x on travel. Points on rent and mortgage payments come through Bilt Cash and aren't counted here.",
+      earnNote: "3x on dining or groceries (you pick one for the year: groceries capped at $25K/yr; dining counted here); 2x on other eligible travel; 4x hotels and 3x flights booked through Bilt Travel. Housing rewards depend on program mode and are excluded from estimates. At account anniversary the hotel credit becomes $100 annual Bilt Cash unless you opt out of the new benefits.",
       credits: [cr("hotel", 100, "Bilt Travel hotel credit", "$50 twice a year on 2+ night stays booked through Bilt Travel", 60)],
-      perks: [], ftf: false, introApr: 0,
+      perks: ["cell_protection", "purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Renters and homeowners who want points on housing payments", "Diners who want 3x on restaurants for $95"],
       notFor: ["Anyone who wants simple rewards: rent rewards run through Bilt Cash rules"],
     },
@@ -649,9 +655,9 @@
       id: "southwest-plus", network: "Visa", name: "Southwest Rapid Rewards Plus", issuer: "Chase",
       colors: ["#304cb2", "#e4162d"], annualFee: 99, creditTier: "good", rewardType: "airline", pointValue: 1.3,
       bonus: { amount: 80000, unit: "points", spend: 1000, months: 3 },
-            earn: { airfare: 2, groceries: 2, gas: 2, other: 1 },
-      caps: { groceries: 3000, gas: 2000 },
-      earnNote: "2x on Southwest purchases, and at gas stations and grocery stores on the first $5,000 combined each year (split here as $3,000 groceries and $2,000 gas); 1x elsewhere. 3,000 bonus points every card anniversary, 10% off one flight a year and 25% back on inflight purchases.",
+            earn: { groceries: 2, gas: 2, other: 1 },
+      sharedCaps: [{ categories: ["groceries", "gas"], limit: 5000 }],
+      earnNote: "2x on Southwest purchases, and at gas stations and grocery stores on the first $5,000 combined each year; 1x elsewhere. 3,000 bonus points every card anniversary, 10% off one flight a year and 25% back on inflight purchases.",
       credits: [cr("airline", 39, "3,000 anniversary points", "Added every year on your card anniversary", 39)],
       perks: ["free_bag"], ftf: false, introApr: 0,
       bestFor: ["Southwest flyers who check a bag: first bag free for you and up to 8 people on your reservation", "A cheap way to start toward the Companion Pass"],
@@ -664,7 +670,7 @@
       bonus: { amount: 100000, unit: "points", spend: 8000, months: 3 },
       earn: { airfare: 3, hotels: 3, other: 1 },
       earnNote: "3x on the first $150K a year combined on travel, shipping, internet, cable and phone, and social media and search ads.",
-      caps: { airfare: 150000, hotels: 150000 },
+      sharedCaps: [{ categories: ["airfare", "hotels"], limit: 150000 }],
       credits: [], perks: ["cell_protection", "purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Small businesses that spend on travel, ads, shipping or phone bills", "The biggest Chase points bonus"],
       notFor: ["Anyone who can't put $8,000 on the card in 3 months"],
@@ -685,9 +691,9 @@
       colors: ["#1e3a5f", "#7aa6cf"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 750, unit: "usd", spend: 6000, months: 3 },
       offerNote: "Chase ran a $1,000 offer until September 2026. You can earn the bonus on Ink Business Cash or Ink Business Unlimited, but not both.",
-      earn: { dining: 2, gas: 2, streaming: 5, other: 1 },
-      earnNote: "5% on the first $25K a year at office supply stores and on internet, cable and phone (streaming counted here); 2% on the first $25K a year at gas stations and restaurants.",
-      caps: { dining: 25000, gas: 25000, streaming: 25000 },
+      earn: { dining: 2, gas: 2, other: 1 },
+      earnNote: "5% on the first $25K a year at office supply stores and on internet, cable and phone; 2% on the first $25K combined a year at gas stations and restaurants.",
+      sharedCaps: [{ categories: ["dining", "gas"], limit: 25000 }],
       credits: [], perks: ["purchase_protection"], ftf: true, introApr: 12,
       bestFor: ["Businesses with phone, internet or office-supply bills", "Pairing with Ink Preferred or a Sapphire card"],
       notFor: ["Spending abroad (3% foreign fee)"],
@@ -698,8 +704,8 @@
       bonus: { amount: 50000, unit: "points", spend: 5000, months: 3 },
       offerNote: "Some applicants are targeted for up to 75,000 points. Earlier in 2026 the public offer was 15,000 points.",
       earn: { other: 2 },
-      earnNote: "2x Membership Rewards points on the first $50K of purchases each year, then 1x.",
-      caps: { other: 50000 },
+      earnNote: "2x Membership Rewards points on the first $50K of purchases each year, then 1x; eligible Amex Travel purchases have separate 2x terms.",
+      sharedCaps: [{ categories: Object.keys(CATEGORIES), limit: 50000 }],
       credits: [], perks: ["purchase_protection"], ftf: true, ftfRate: "2.7%", introApr: 12,
       bestFor: ["2x points on everything with no annual fee", "Earning transferable Amex points without a fee"],
       notFor: ["Spending abroad (2.7% foreign fee)", "Businesses spending over $50K a year"],
@@ -710,8 +716,8 @@
       bonus: { amount: 2000, unit: "usd", spend: 30000, months: 3 },
       offerNote: "The bonus needs $30,000 of spending in 3 months, so it's aimed at businesses with big expenses.",
       earn: { other: 2 },
-      earnNote: "2% on everything; 5% on hotels and rental cars booked through Capital One Business Travel. $150 back each year you spend $150K+. Charge card: you pay the balance in full each month.",
-      credits: [], perks: [], ftf: false, introApr: 0,
+      earnNote: "2% on everything; 5% on hotels, vacation rentals and rental cars booked through Capital One Business Travel. $150 back each year you spend $150K+. Designed for full payment, with an option to carry a portion with interest under current terms. Additional $2,000 first-year bonus per $500,000 of eligible spend; not modeled.",
+      credits: [cr("other", 150, "Annual fee refund", "After $150,000 in eligible annual spend", 0)], perks: [], ftf: false, introApr: 0,
       bestFor: ["High-spending businesses that want simple 2% cash back", "A very large bonus if you can meet the spending"],
       notFor: ["Small spenders: the fee only pays off above about $7,500 a year compared with a no-fee 1.5% card", "Carrying a balance (it's a charge card)"],
     },
@@ -749,8 +755,8 @@
       bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
       offerNote: "U.S. Bank's own pages have shown $200 and $250 offers in 2026.",
       earn: { groceries: 2, other: 1 },
-      earnNote: "Pick two 5% categories each quarter (e.g. cell phone, utilities, TV & streaming, fast food, home improvement) on up to $2,000 a quarter combined (we count a realistic ≈$150/yr), plus one everyday 2% category (grocery stores here; gas or restaurants also allowed).",
-      credits: [cr("other", 320, "Two 5% categories you choose", "Extra 4% on up to $2,000 a quarter in two categories you pick each quarter", 150)],
+      earnNote: "Pick two 5% categories each quarter (e.g. cell phone, utilities, TV & streaming, fast food, home improvement) on up to $2,000 a quarter combined (not modeled without category selection), plus one everyday 2% category (grocery stores here; gas or restaurants also allowed). 5% on prepaid air, hotel and car bookings in the U.S. Bank Travel Center.",
+      credits: [],
       perks: [], ftf: true, introApr: 15,
       bestFor: ["People who'll pick 5% categories each quarter (bills like phone and utilities)", "A 2% everyday category of your choice"],
       notFor: ["Set-and-forget users: you choose categories every quarter", "Use abroad (3% foreign transaction fee)"],
@@ -759,44 +765,44 @@
       id: "bofa-unlimited-cash", network: "Visa", name: "Unlimited Cash Rewards", issuer: "Bank of America",
       url: "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
       colors: ["#7f1d1d", "#dc2626"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
-      bonus: { amount: 200, unit: "usd", spend: 1000, months: 3 },
-      offerNote: "Bank of America's own page has advertised $250 for the same spending.",
+      bonus: { amount: 250, unit: "usd", spend: 1000, months: 3 },
+      offerNote: "Issuer page advertises $250; offers may vary.",
       earn: { other: 1.5 },
-      earnNote: "1.5% on everything. Bank of America Preferred Rewards members (with savings or investments there) earn 25%–75% more, up to 2.62%.",
+      earnNote: "1.5% on everything. Eligible BofA Rewards members earn 10%–75% more, up to 2.62%.",
       credits: [], perks: [], ftf: true, introApr: 15,
-      bestFor: ["Simple 1.5% back with a long 0% intro APR", "Bank of America customers with Preferred Rewards, who earn up to 2.62%"],
-      notFor: ["Maximizing rewards without Preferred Rewards: 2% cards earn more"],
+      bestFor: ["Simple 1.5% back with a long 0% intro APR", "Bank of America customers with BofA Rewards, who earn up to 2.62%"],
+      notFor: ["Maximizing rewards without BofA Rewards: 2% cards earn more"],
     },
     {
       id: "fidelity-rewards", network: "Visa", name: "Fidelity Rewards Visa Signature", issuer: "Fidelity",
       url: "https://www.fidelity.com/spend-save/visa-signature-card",
       colors: ["#14532d", "#3f9c35"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 150, unit: "usd", spend: 1000, months: 3 },
-      offerNote: "Fidelity's own offer page advertises $150 after $1,000 in 90 days for new cardholders who apply through it; most review sites list no bonus.",
+      offerNote: "The main Fidelity card page does not display a welcome bonus; $150 offer is channel-dependent and was not reconfirmed in this review.",
       earn: { other: 2 },
       earnNote: "2 points per $1, worth 2% when deposited into an eligible Fidelity account (brokerage, IRA, HSA, 529 or Cash Management). Points taken any other way are worth less.",
-      credits: [], perks: [], ftf: false, introApr: 0,
+      credits: [], perks: ["global_entry"], ftf: false, introApr: 0,
       bestFor: ["Flat 2% that goes straight into savings or investments", "Travel abroad: no foreign transaction fee"],
       notFor: ["People who don't want a Fidelity account"],
     },
     {
       id: "robinhood-gold-card", network: "Visa", name: "Robinhood Gold Card", issuer: "Robinhood",
       url: "https://robinhood.com/creditcard/",
-      colors: ["#3f2d0c", "#c9a227"], annualFee: 50, creditTier: "good", rewardType: "cashback", pointValue: 1,
+      colors: ["#3f2d0c", "#c9a227"], annualFee: 50, cardAnnualFee: 0, requiredMembershipFee: 50, creditTier: "good", rewardType: "cashback", pointValue: 1,
       bonus: { amount: 0, unit: "usd" },
       offerNote: "The card has no annual fee of its own, but needs a Robinhood Gold membership ($50/yr), which we count as the fee. It's invite-only: you join a waitlist in the Robinhood app.",
       earn: { other: 3 },
-      earnNote: "3% on everything, no categories or caps; 5% on travel booked through Robinhood's travel portal. Issued by Coastal Community Bank.",
+      earnNote: "3% on eligible purchases; 5% on travel booked through Robinhood's travel portal. Issued by Coastal Community Bank.",
       credits: [], perks: [], ftf: true, introApr: 0,
-      bestFor: ["The highest flat rate: 3% on everything", "Robinhood users who already pay for Gold"],
+      bestFor: ["3% on eligible purchases", "Robinhood users who already pay for Gold"],
       notFor: ["Getting it quickly: there's a waitlist", "Use abroad (3% foreign transaction fee on accounts opened since July 2026)"],
     },
     {
       id: "discover-it-miles", network: "Discover", name: "Discover it Miles", issuer: "Discover",
       url: "https://www.discover.com/credit-cards/travel/",
       colors: ["#1e3a5f", "#f97316"], annualFee: 0, creditTier: "good", rewardType: "cashback", pointValue: 1,
-      bonus: { amount: 1, unit: "match", spend: 0, months: 12, value: 370, label: "Miles Match" },
-      offerNote: "Discover matches all the miles you earn in your first year; we estimate about $370 for typical spending.",
+      bonus: { amount: 1, unit: "match", spend: 0, months: 12, label: "Miles Match" },
+      offerNote: "Discover matches all the miles you earn in your first year; we estimate it from your spending.",
       earn: { other: 1.5 },
       earnNote: "1.5 miles per $1 on everything, worth 1¢ each as a statement credit for travel or as cash.",
       credits: [], perks: [], ftf: false, introApr: 15,
@@ -809,14 +815,14 @@
       colors: ["#1c1917", "#78716c"], annualFee: 550, creditTier: "excellent", rewardType: "hotel", pointValue: 0.5,
       bonus: { amount: 200000, unit: "points", spend: 6000, months: 6 },
       offerNote: "Offer ends Jan 13, 2027. Amex calls it its best Hilton points offer yet.",
-      earn: { hotels: 14, airfare: 7, dining: 7, other: 3 },
-      earnNote: "14x at Hilton; 7x on flights booked directly with airlines or Amex Travel, car rentals booked directly, and U.S. restaurants; 3x on everything else. Hotels here means Hilton. A Free Night Reward after $30,000 of spending in a calendar year, and another after $60,000.",
+      earn: { airfare: 7, dining: 7, other: 3 },
+      earnNote: "14x at Hilton; 7x on flights booked directly with airlines or Amex Travel, car rentals booked directly, and U.S. restaurants; 3x on everything else. Generic hotel estimates use the base rate. Includes a Free Night Reward in the first membership year and each renewal. A Free Night Reward after $30,000 of spending in a calendar year, and another after $60,000.",
       credits: [
         cr("hotel", 400, "Hilton resort credit", "$200 twice a year at participating Hilton Resorts", 200),
-        cr("airline", 200, "Airline fee credit", "$50 each quarter on flight purchases", 140),
+        cr("airline", 200, "Flight credit", "$50 each quarter on flight purchases", 140),
         cr("other", 219, "CLEAR+ credit", "Covers a CLEAR+ membership", 80),
       ],
-      perks: ["elite_status"], ftf: false, introApr: 0,
+      perks: ["elite_status", "free_night", "cell_protection", "purchase_protection"], ftf: false, introApr: 0,
       bestFor: ["Hilton Diamond status without the stays", "Hilton loyalists who'll use the resort and flight credits"],
       notFor: ["Anyone who doesn't stay at Hilton: the fee is $550"],
     },
@@ -857,7 +863,8 @@
 
   const usd = (n) => (n < 0 ? "-$" : "$") + Math.round(Math.abs(n)).toLocaleString("en-US");
 
-  function bonusValue(c) {
+  function bonusValue(c, spend = DEFAULT_SPEND) {
+    if (c.bonus.unit === "match") return yearlyRewards(c, spend) + (bonusReachable(c, spend) ? (c.bonus.matchExtra || 0) : 0);
     if (c.bonus.value != null) return c.bonus.value;
     if (!c.bonus.amount) return 0;
     return c.bonus.unit === "usd" ? c.bonus.amount : (c.bonus.amount * c.pointValue) / 100;
@@ -884,30 +891,52 @@
     if (!c.bonus.spend || !c.bonus.months) return true;
     return monthlyTotal(spend) * c.bonus.months >= c.bonus.spend;
   }
+  // Is the bonus counted in year one? Cashback/Miles Match always pays (it doubles what you earn);
+  // other bonuses need the spending requirement met in time.
+  const bonusCounts = (c, spend = DEFAULT_SPEND) => c.bonus.unit === "match" || bonusReachable(c, spend);
+  const firstYearBonus = (c, spend = DEFAULT_SPEND) => (bonusCounts(c, spend) ? bonusValue(c, spend) : 0);
   // Monthly spending needed to earn the bonus in time.
   const bonusMonthly = (c) => (c.bonus.spend && c.bonus.months ? Math.ceil(c.bonus.spend / c.bonus.months) : 0);
   function rate(c, cat) {
     return c.earn[cat] ?? c.earn.other ?? 1;
   }
+  // The rate in year one can be higher (`firstYearEarn`, e.g. 6% instead of 3%).
+  const earnRate = (c, cat, firstYear = false) => (firstYear ? c.firstYearEarn?.[cat] : undefined) ?? rate(c, cat);
+  // "0% for 15 months", "0% on balance transfers for 18 months", or "" when there's no intro APR.
+  function introAprText(c, short = false) {
+    const p = c.introApr, b = c.balanceTransferApr;
+    if (short) return p ? `0% · ${p} mo` : b ? `0% BT · ${b} mo` : "";
+    if (p && b && b !== p) return `0% for ${p} months on purchases, ${b} on balance transfers`;
+    if (p) return `0% for ${p} months`;
+    return b ? `0% on balance transfers for ${b} months` : "";
+  }
+  // Notes to show with the offer: conflicting/variable terms, then who the shown offer is for.
+  const offerNotes = (c) => [c.offerNote, c.eligibilityNote].filter(Boolean);
   function rateLabel(c, cat) {
     const r = rate(c, cat);
     if (!r) return "—";
     return c.rewardType === "cashback" ? r + "%" : r + "x";
   }
   // Realistic yearly value of the card's credits (not the advertised face value).
-  function creditsValue(c) {
-    return c.credits.reduce((s, x) => s + x.value, 0);
+  function creditsValue(c, spend = DEFAULT_SPEND, firstYear = false) {
+    return c.credits.reduce((s, x) => s + (x.excluded || (firstYear && x.renewalOnly) ? 0 : x.value), 0);
   }
   function creditsFace(c) {
     return c.credits.reduce((s, x) => s + x.amount, 0);
   }
-  function yearlyRewards(c, spend = DEFAULT_SPEND) {
+  // Shared annual limits assume steady monthly spending; allocate higher rates first.
+  function yearlyRewards(c, spend = DEFAULT_SPEND, firstYear = false) {
     let cents = 0;
-    for (const cat of Object.keys(CATEGORIES)) {
-      const yearly = (spend[cat] || 0) * 12;
-      const cap = c.caps?.[cat];
-      const capped = cap == null ? yearly : Math.min(yearly, cap);
-      cents += (capped * rate(c, cat) + (yearly - capped) * (c.capRate ?? 1)) * c.pointValue;
+    const groups = (c.sharedCaps || []).map(g => ({ ...g, remaining: g.limit }));
+    const earn = (cat) => earnRate(c, cat, firstYear);
+    const cats = Object.keys(CATEGORIES).sort((a,b) => earn(b)-earn(a));
+    for (const cat of cats) {
+      const yearly = Math.max(0, spend[cat] || 0) * 12;
+      const group = groups.find(g => g.categories.includes(cat));
+      const cap = Math.min(c.caps?.[cat] ?? Infinity, group?.remaining ?? Infinity);
+      const capped = Math.min(yearly, cap);
+      if (group) group.remaining -= capped;
+      cents += (capped * earn(cat) + (yearly - capped) * (c.capRate ?? 1)) * c.pointValue;
     }
     return cents / 100;
   }
@@ -915,10 +944,10 @@
     return c.firstYearFee ?? c.annualFee;
   }
   function firstYearValue(c, spend = DEFAULT_SPEND) {
-    return (bonusReachable(c, spend) ? bonusValue(c) : 0) + yearlyRewards(c, spend) + creditsValue(c) - firstYearFee(c);
+    return firstYearBonus(c, spend) + yearlyRewards(c, spend, true) + creditsValue(c, spend, true) - firstYearFee(c);
   }
   function ongoingValue(c, spend) {
-    return yearlyRewards(c, spend) + creditsValue(c) - c.annualFee;
+    return yearlyRewards(c, spend) + creditsValue(c, spend) - c.annualFee;
   }
   function topEarn(c, n = 3) {
     return Object.entries(c.earn)
@@ -956,7 +985,7 @@
       hotel_credit: c.credits.filter((x) => x.type === "hotel").map((x) => `${usd(x.amount)} ${midSentence(x.label)}`)[0] || (c.perks.includes("free_night") ? "Free hotel night every year" : null),
       airline_perks: c.perks.includes("free_bag") ? "First checked bag free" : null,
       lounge: c.perks.includes("lounge") ? "Airport lounge access" : null,
-      intro_apr: c.introApr ? `0% intro APR for ${c.introApr} months` : null,
+      intro_apr: c.introApr ? `0% intro APR for ${c.introApr} months` : c.balanceTransferApr ? `0% intro APR on balance transfers for ${c.balanceTransferApr} months` : null,
       no_ftf: !c.ftf ? "No foreign transaction fees" : null,
       no_annual_fee: c.annualFee === 0 ? "No annual fee, ever" : c.firstYearFee === 0 ? "$0 annual fee the first year" : null,
       build_credit: c.secured ? `Secured card: ${c.secured}` : null,
@@ -1032,8 +1061,9 @@
    * the most for it, and when a card's category cap runs out the rest moves to the next-best card.
    * Returns { total, cats: { [cat]: [{ card, spend, cents }] }, byCard: Map(card → dollars) }.
    */
-  function walletRewards(group, spend = DEFAULT_SPEND) {
+  function walletRewards(group, spend = DEFAULT_SPEND, firstYear = false) {
     const cats = {};
+    const remainingCaps = new Map(group.map(c => [c, (c.sharedCaps || []).map(g => ({...g, remaining: g.limit}))]));
     const byCard = new Map(group.map((c) => [c, 0]));
     let total = 0;
     for (const cat of Object.keys(CATEGORIES)) {
@@ -1041,17 +1071,18 @@
       const tiers = [];
       for (const c of group) {
         const pv = pooledValue(c, group);
-        const cap = c.caps?.[cat];
-        tiers.push({ c, cents: rate(c, cat) * pv, cap: cap ?? Infinity });
+        const cap = c.caps?.[cat] ?? c.sharedCaps?.find(g => g.categories.includes(cat))?.limit;
+        tiers.push({ c, cents: earnRate(c, cat, firstYear) * pv, cap: cap ?? Infinity, shared: remainingCaps.get(c).find(g => g.categories.includes(cat)) });
         if (cap != null) tiers.push({ c, cents: (c.capRate ?? 1) * pv, cap: Infinity });
       }
       tiers.sort((a, b) => b.cents - a.cents);
       const used = [];
       for (const t of tiers) {
         if (left <= 0) break;
-        const take = Math.min(left, t.cap);
+        const take = Math.min(left, t.cap, t.shared?.remaining ?? Infinity);
         if (take <= 0 || t.cents <= 0) continue;
         left -= take;
+        if (t.shared) t.shared.remaining -= take;
         const dollars = (take * t.cents) / 100;
         total += dollars;
         byCard.set(t.c, byCard.get(t.c) + dollars);
@@ -1064,17 +1095,17 @@
     return { total, cats, byCard };
   }
   const groupFees = (group) => group.reduce((s, c) => s + c.annualFee, 0);
-  const groupCredits = (group) => group.reduce((s, c) => s + creditsValue(c), 0);
+  const groupCredits = (group, spend = DEFAULT_SPEND, firstYear = false) => group.reduce((s, c) => s + creditsValue(c, spend, firstYear), 0);
   // Value of holding a group of cards every year (no bonuses): rewards + credits − fees.
   function walletOngoing(group, spend = DEFAULT_SPEND) {
-    return walletRewards(group, spend).total + groupCredits(group) - groupFees(group);
+    return walletRewards(group, spend).total + groupCredits(group, spend) - groupFees(group);
   }
   // Bonuses this spending can reach, one card at a time (open them a few months apart).
   function walletBonuses(group, spend = DEFAULT_SPEND) {
-    return group.reduce((s, c) => s + (bonusReachable(c, spend) ? bonusValue(c) : 0), 0);
+    return group.reduce((s, c) => s + firstYearBonus(c, spend), 0);
   }
   function walletYear1(group, spend = DEFAULT_SPEND) {
-    return walletBonuses(group, spend) + walletRewards(group, spend).total + groupCredits(group) - group.reduce((s, c) => s + firstYearFee(c), 0);
+    return walletBonuses(group, spend) + walletRewards(group, spend, true).total + groupCredits(group, spend, true) - group.reduce((s, c) => s + firstYearFee(c), 0);
   }
 
   /*
@@ -1190,7 +1221,7 @@
     OFFER_LOG, PROFILES, POOLS, poolOf, isHub, pooledValue, poolHub, walletRewards, walletOngoing, walletBonuses, walletYear1, groupFees, groupCredits,
     bestCombos, scaleSpend, bestNoFeeFor, breakEven, rankFor, fullName, cardArt,
     AS_OF, ICONS, icon, CATEGORIES, BENEFITS, PERKS, CREDIT_TIERS, REWARD_TYPES, CARDS, DEFAULT_SPEND,
-    usd, bonusValue, bonusReachable, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
+    usd, bonusValue, bonusReachable, bonusCounts, firstYearBonus, earnRate, introAprText, offerNotes, bonusMonthly, monthlyTotal, bonusLabel, bonusSentence, bonusTerms, rate, rateLabel, creditsValue, creditsFace, firstYearFee,
     midSentence, yearlyRewards, firstYearValue, ongoingValue, topEarn, matches, highlights,
     issuerUrl: (c) => c.url || ISSUER_URLS[c.issuer],
     issuerRule: (c) => ISSUER_RULES[c.issuer],

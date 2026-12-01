@@ -85,7 +85,7 @@
       if (!CC.matches(c, k)) continue;
       const h = CC.highlights(c, [k])[0];
       const lines = {
-        signup_bonus: c.bonus.spend ? `A welcome bonus worth about ${usd(CC.bonusValue(c))} after you spend ${usd(c.bonus.spend)} in the first ${c.bonus.months} months.` : `A first-year bonus worth about ${usd(CC.bonusValue(c))}.`,
+        signup_bonus: c.bonus.spend ? `A welcome bonus worth about ${usd(CC.bonusValue(c, spendProfile()))} after you spend ${usd(c.bonus.spend)} in the first ${c.bonus.months} months.` : `A first-year bonus worth about ${usd(CC.bonusValue(c, spendProfile()))}.`,
         travel_points: `Earns ${REWARD_TYPES[c.rewardType].toLowerCase()} you can put toward trips.`,
         cash_back: `Straightforward cash back — no points math.`,
         no_annual_fee: `No annual fee, so it never costs you to keep.`,
@@ -213,7 +213,7 @@
             <div class="keynums">
               <div><strong>${usd(CC.firstYearValue(c, spend))}</strong>value in year one</div>
               <div><strong>${usd(c.annualFee)}</strong>annual fee</div>
-              <div><strong>${CC.bonusValue(c) ? usd(CC.bonusValue(c)) : "—"}</strong>welcome bonus</div>
+              <div><strong>${CC.bonusValue(c, spendProfile()) ? usd(CC.bonusValue(c, spendProfile())) : "—"}</strong>welcome bonus</div>
             </div>
             <div class="row-btns"><button class="pill coral" data-open="${c.id}">See the full picture</button></div>
           </div>
@@ -276,19 +276,19 @@
       <div class="issuer" style="color:var(--ink-soft)">${esc(c.issuer)} · ${REWARD_TYPES[c.rewardType]}</div>
       <div class="dsec"><h3>In a sentence</h3><p>${esc(c.bestFor.join(". "))}. Not ideal for ${esc(c.notFor.join(", ").toLowerCase())}.</p></div>
       <div class="dsec"><h3>What it's worth to you</h3>
-        <div class="kv"><span>Welcome bonus</span><span>${CC.bonusValue(c) ? usd(CC.bonusValue(c)) : "None"}</span></div>
+        <div class="kv"><span>Welcome bonus</span><span>${CC.bonusValue(c, spendProfile()) ? usd(CC.bonusValue(c, spendProfile())) : "None"}</span></div>
         <div class="kv"><span>Rewards on your spending</span><span>${usd(CC.yearlyRewards(c, spend))}/yr</span></div>
         <div class="kv"><span>Credits you can use</span><span>${usd(CC.creditsValue(c))}/yr</span></div>
         <div class="kv"><span>Annual fee${c.firstYearFee === 0 ? " (waived year one)" : ""}</span><span>−${usd(CC.firstYearFee(c))}</span></div>
         <div class="kv"><span><strong>Year one total</strong></span><span>${usd(CC.firstYearValue(c, spend))}</span></div>
       </div>
-      ${c.bonus.amount || c.offerNote ? `<div class="dsec"><h3>Welcome bonus</h3><p>${esc(CC.bonusSentence(c))}.</p>${c.offerNote ? `<p class="note">${esc(c.offerNote)}</p>` : ""}</div>` : ""}
+      ${c.bonus.amount || CC.offerNotes(c).length ? `<div class="dsec"><h3>Welcome bonus</h3><p>${esc(CC.bonusSentence(c))}.</p>${CC.offerNotes(c).map((n) => `<p class="note">${esc(n)}</p>`).join("")}</div>` : ""}
       <div class="dsec"><h3>How you earn</h3>${cats.map((k) => `<div class="kv"><span class="cat">${CC.icon(CATEGORIES[k].icon)} ${CATEGORIES[k].label}</span><span>${CC.rateLabel(c, k)}</span></div>`).join("")}${c.earnNote ? `<p style="font-size:14px;color:var(--ink-soft);margin-top:8px">${esc(c.earnNote)}</p>` : ""}</div>
       ${c.credits.length || c.perks.length ? `<div class="dsec"><h3>Extras</h3>
         ${c.credits.map((x) => `<div class="kv"><span>${esc(x.label)}<br/><small>${esc(x.ease)}</small></span><span>${usd(x.amount)}</span></div>`).join("")}
         ${c.perks.map((p) => `<div class="kv"><span>${PERKS[p]}</span><span class="yes">${CC.icon("check")}</span></div>`).join("")}</div>` : ""}
       <div class="dsec"><h3>The fine print</h3>
-        <div class="kv"><span>Intro APR</span><span>${c.introApr ? `0% for ${c.introApr} months` : "None"}</span></div>
+        <div class="kv"><span>Intro APR</span><span>${CC.introAprText(c) || "None"}</span></div>
         ${c.secured ? `<div class="kv"><span>Security deposit</span><span>${esc(c.secured)}</span></div>` : ""}
         <div class="kv"><span>Regular APR</span><span>Variable — set by ${esc(c.issuer)}</span></div>
         <div class="kv"><span>Foreign transaction fee</span><span>${c.ftf ? (c.ftfRate || "3%") : "None"}</span></div>
@@ -307,7 +307,7 @@
     const spend = spendProfile();
     const rounds = [
       ["Annual fee", (c) => c.annualFee, "low", "costs less to keep"],
-      ["Welcome bonus", (c) => CC.bonusValue(c), "high", "gives a bigger head start"],
+      ["Welcome bonus", (c) => CC.bonusValue(c, spendProfile()), "high", "gives a bigger head start"],
       ["Yearly rewards on your spending", (c) => CC.yearlyRewards(c, spend), "high", "earns more on how you spend"],
       ["Credits per year", (c) => CC.creditsValue(c), "high", "has more credits to use"],
       ["Value in year one", (c) => CC.firstYearValue(c, spend), "high", "comes out ahead in year one"],

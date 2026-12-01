@@ -67,7 +67,7 @@
       if (state.pv === "cash") f = (c.rewardType === "points" ? 1 : c.pointValue * 0.6) / c.pointValue;
       if (state.pv === "optimistic") f = 1.35;
     }
-    const credits = c.credits.map((x) => ({ ...x, value: state.creditMode === "none" ? 0 : state.creditMode === "full" ? x.amount : x.value }));
+    const credits = c.credits.map((x) => ({ ...x, value: x.excluded || state.creditMode === "none" ? 0 : state.creditMode === "full" ? x.amount : x.value }));
     const bonus = c.bonus.value != null ? { ...c.bonus, value: c.bonus.value * f } : c.bonus;
     return { ...c, pointValue: c.pointValue * f, credits, bonus };
   }
@@ -84,8 +84,8 @@
 
   // Yearly rewards per category for cards used together (best card for each dollar, caps and
   // points pooling applied — e.g. Freedom Unlimited's points are worth more next to a Sapphire).
-  function groupCats(group, sp) {
-    const r = CC.walletRewards(group, sp);
+  function groupCats(group, sp, firstYear = false) {
+    const r = CC.walletRewards(group, sp, firstYear);
     const out = { total: r.total };
     for (const k of CATS) out[k] = r.cats[k].reduce((s, u) => s + u.dollars, 0);
     return out;
@@ -105,24 +105,37 @@
     const H = state.horizon;
     const hasWallet = ctx.wallet.cards.length > 0;
     const perCat = {};
-    let rewards = 0;
-    const g = groupCats(hasWallet ? [...ctx.wallet.cards, a] : [a], ctx.sp);
-    for (const k of CATS) {
-      perCat[k] = hasWallet ? Math.max(0, g[k] - ctx.wallet.best[k]) : g[k];
-      rewards += perCat[k];
-    }
+    const group = hasWallet ? [...ctx.wallet.cards, a] : [a];
+    // What this card adds per category (over the visitor's own cards, if any).
+    const added = (g) => {
+      let sum = 0;
+      for (const k of CATS) {
+        perCat[k] = hasWallet ? Math.max(0, g[k] - ctx.wallet.best[k]) : g[k];
+        sum += perCat[k];
+      }
+      return sum;
+    };
+    // Year one first (higher intro rates, if any), then the ongoing rates shown per category.
+    const rewards1 = a.firstYearEarn ? added(groupCats(group, ctx.sp, true)) : null;
+    let rewards = added(groupCats(group, ctx.sp));
     const ab = abroadNet(a);
-    rewards += hasWallet ? Math.max(0, ab - ctx.wallet.best.abroad) : ab;
-    const reachable = CC.bonusReachable(c, ctx.sp);
-    const bonus = reachable ? CC.bonusValue(a) : 0, credits = CC.creditsValue(a), fee = c.annualFee;
+    const abAdded = hasWallet ? Math.max(0, ab - ctx.wallet.best.abroad) : ab;
+    rewards += abAdded;
+    const yr1Rewards = rewards1 == null ? rewards : rewards1 + abAdded;
+    // Match bonuses (Discover) double what you earn, so they follow your spending.
+    const counts = CC.bonusCounts(c, ctx.sp);
+    const bonusFull = CC.bonusValue(a, ctx.sp);
+    const bonus = counts ? bonusFull : 0, fee = c.annualFee;
+    const credits = CC.creditsValue(a, ctx.sp), credits1 = CC.creditsValue(a, ctx.sp, true);
     const feeTotal = CC.firstYearFee(c) + (H - 1) * fee;
     const ongoing = rewards + credits - fee;
+    const rewardsH = yr1Rewards + (H - 1) * rewards, creditsH = credits1 + (H - 1) * credits;
     return {
-      c, a, perCat, bonus, rewards, credits, fee, feeTotal, ongoing,
-      net: bonus + H * (rewards + credits) - feeTotal,
-      pos: bonus + H * Math.max(0, rewards + credits),
+      c, a, perCat, bonus, bonusFull, rewards, credits, fee, feeTotal, ongoing, rewardsH, creditsH,
+      net: bonus + rewardsH + creditsH - feeTotal,
+      pos: bonus + Math.max(0, rewardsH + creditsH),
       blocked524: likely524(c),
-      missedBonus: !reachable && CC.bonusValue(a) > 0,
+      missedBonus: !counts && bonusFull > 0,
     };
   }
   const likely524 = (c) => c.issuer === "Chase" && state.n524 >= 5;
@@ -369,8 +382,8 @@
         const c = r.c;
         const w = (v) => ((Math.max(0, v) / max) * 100).toFixed(2) + "%";
         const feeSpan = Math.min(r.feeTotal, r.pos);
-        const bar = `<div class="bar" title="Bonus ${usd(r.bonus)} · Rewards ${usd(r.rewards * H)} · Credits ${usd(r.credits * H)} · Fee −${usd(r.feeTotal)}">
-            <i class="b" style="width:${w(r.bonus)}"></i><i class="r" style="width:${w(r.rewards * H)}"></i><i class="cr" style="width:${w(r.credits * H)}"></i>
+        const bar = `<div class="bar" title="Bonus ${usd(r.bonus)} · Rewards ${usd(r.rewardsH)} · Credits ${usd(r.creditsH)} · Fee −${usd(r.feeTotal)}">
+            <i class="b" style="width:${w(r.bonus)}"></i><i class="r" style="width:${w(r.rewardsH)}"></i><i class="cr" style="width:${w(r.creditsH)}"></i>
             ${feeSpan ? `<i class="f" style="left:${w(r.pos - feeSpan)};width:${w(feeSpan)}"></i>` : ""}
           </div>`;
         return `
@@ -378,7 +391,7 @@
           <td class="c-sel"><input type="checkbox" data-sel="${c.id}" ${state.selected.includes(c.id) ? "checked" : ""} aria-label="Compare ${esc(c.name)}"/></td>
           <td><div class="cname"><span class="rank">${i + 1}</span>${CC.cardArt(c, "xs")}<span><b>${esc(c.name)}${r.blocked524 ? `<span class="flag warn" title="You've opened 5+ cards in 24 months — Chase usually declines">5/24</span>` : ""}</b><small>${esc(c.issuer)}<span class="rtype"> · ${REWARD_TYPES[c.rewardType]}</span><span class="flag net">${c.network}</span>${c.business ? `<span class="flag net" title="Small-business card">Business</span>` : ""}</small><span class="mline"><span>Bonus <b>${r.bonus ? usd(r.bonus) : "—"}</b></span><span>Yr 2+ <b>${usd(r.ongoing)}</b>${beatsNoFee(r) ? " ▲" : ""}</span></span>${bar.replace('class="bar"', 'class="bar mbar"')}</span></div></td>
           <td class="num ${r.fee ? "" : "zero"}">${r.fee ? usd(r.fee) : "$0"}${c.firstYearFee === 0 && r.fee ? `<small class="yr1">$0 yr 1</small>` : ""}</td>
-          <td class="num ${r.bonus ? "" : "zero"}"${r.missedBonus ? ` title="Needs ${usd(CC.bonusMonthly(c))}/mo of spending, more than yours"` : ""}>${r.bonus ? usd(r.bonus) : r.missedBonus ? `<s>${usd(CC.bonusValue(r.a))}</s>` : "—"}</td>
+          <td class="num ${r.bonus ? "" : "zero"}"${r.missedBonus ? ` title="Needs ${usd(CC.bonusMonthly(c))}/mo of spending, more than yours"` : ""}>${r.bonus ? usd(r.bonus) : r.missedBonus ? `<s>${usd(r.bonusFull)}</s>` : "—"}</td>
           <td class="num">${usd(r.rewards)}</td>
           <td class="num ${r.credits ? "" : "zero"}">${r.credits ? usd(r.credits) : "—"}</td>
           <td class="num net ${r.net < 0 ? "bad" : ""}">${usd(r.net)}</td>
@@ -523,9 +536,9 @@
         <div class="kv"><span>Point value</span><span>${c.rewardType === "cashback" ? "cash" : +a.pointValue.toFixed(2) + "¢"}</span></div>
         ${a.credits.map((x) => `<div class="kv"><span>${esc(x.label)}</span><span>${usd(x.amount)}${x.value !== x.amount ? ` <i class="real">≈${usd(x.value)}</i>` : ""}</span></div>`).join("")}
         ${c.perks.map((p) => `<div class="kv"><span>${PERKS[p]}</span><span class="yes">${CC.icon("check")}</span></div>`).join("")}
-        <div class="kv"><span>Intro APR</span><span>${c.introApr ? `0% · ${c.introApr}mo` : "—"}</span></div>
+        <div class="kv"><span>Intro APR</span><span>${CC.introAprText(c, true) || "—"}</span></div>
         <div class="kv"><span>Foreign fee</span><span>${c.ftf ? (c.ftfRate || "3%") : "none"}</span></div>
-        ${c.offerNote ? `<p class="onote">${esc(c.offerNote)}</p>` : ""}
+        ${CC.offerNotes(c).map((n) => `<p class="onote">${esc(n)}</p>`).join("")}
         <p class="checked">Offer checked ${esc(CC.checkedOn(c))}</p>
         <div class="xbtns">
           <button data-have="${c.id}">I already have this</button>
@@ -583,7 +596,7 @@
       ["Network", (r) => r.c.network],
       ["Lounge access", (r) => (r.c.perks.includes("lounge") ? "yes" : "—")],
       ["Foreign fee", (r) => (r.c.ftf ? (r.c.ftfRate || "3%") : "none")],
-      ["Intro APR", (r) => (r.c.introApr ? r.c.introApr + " mo" : "—")],
+      ["Intro APR", (r) => CC.introAprText(r.c, true) || "—"],
     ];
     const body = lines.map(([label, fn, better, fmt]) => {
       if (!fn) return `<tr class="sec"><td colspan="${rows.length + 1}">${label}</td></tr>`;
