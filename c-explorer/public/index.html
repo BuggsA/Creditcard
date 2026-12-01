@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CardCove — Which credit card is worth the most for you?</title>
-  <meta name="description" content="See what 45 popular credit cards are actually worth for your spending, in dollars — bonus, rewards, credits and fees — and which card to add next." />
+  <meta name="description" content="See what 53 popular credit cards are actually worth for your spending, in dollars — bonus, rewards, credits and fees — and which card to add next." />
   <link rel="canonical" href="{{SITE}}/" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#081014" />
+  <script>try{var t=localStorage.getItem("cc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CardCove" />
   <meta property="og:title" content="CardCove — What is each credit card actually worth to you?" />
@@ -28,17 +29,24 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{SITE}}/#org","name":"CardCove","url":"{{SITE}}/","logo":"{{SITE}}/icons/icon-512.png"},{"@type":"WebSite","@id":"{{SITE}}/#website","name":"CardCove","url":"{{SITE}}/","inLanguage":"en-US","publisher":{"@id":"{{SITE}}/#org"}},{"@type":"WebApplication","name":"CardCove — Credit card value explorer","url":"{{SITE}}/","applicationCategory":"FinanceApplication","operatingSystem":"Any","description":"Calculates what each credit card is worth for your own spending: sign-up bonus, rewards, credits and annual fee.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"@id":"{{SITE}}/#app","publisher":{"@id":"{{SITE}}/#org"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does CardCove work out what a credit card is worth?","acceptedAnswer":{"@type":"Answer","text":"It adds up the card's sign-up bonus, the rewards it earns on the monthly spending you enter (respecting category caps), and a realistic share of its credits, then subtracts the annual fee. Points are valued at our estimates, and you can switch to cash-out (about 1¢) or transfer-partner (about 2¢) values."}},{"@type":"Question","name":"Is an annual-fee card worth it after the first year?","acceptedAnswer":{"@type":"Answer","text":"The Yr 2+ column shows each card's value every year after the bonus. A ▲ means the card beats the best no-fee card for your spending, and each card's row explains how much of its credits you'd need to use to break even."}},{"@type":"Question","name":"Which card should I get next if I already have some?","acceptedAnswer":{"@type":"Answer","text":"Add the cards you already have under “Cards I already have”. CardCove then ranks each new card by what it adds on top of your wallet, and flags cards you're unlikely to be approved for, such as Chase's 5/24 rule."}},{"@type":"Question","name":"Does CardCove check my credit or cost anything?","acceptedAnswer":{"@type":"Answer","text":"No. CardCove is free, runs in your browser and never checks your credit. Offers change often and many vary by applicant, so confirm the terms with the issuer before you apply."}}]}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/styles.css" />
   <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/"><svg class="i glyph" viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M19.5 6.2A9 9 0 1 0 19.5 17.8" stroke="currentColor" stroke-width="2.2" fill="none"/><rect x="8.5" y="9" width="9" height="6" rx="1.3" fill="currentColor" stroke="none"/></svg> CardCove</a>
-    <div class="tagline">What is each card <em>actually</em> worth to you?</div>
+    <a class="brand" href="/"><svg class="glyph" viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M19.5 6.2A9 9 0 1 0 19.5 17.8" stroke="currentColor" stroke-width="2.2" fill="none"/><rect x="8.5" y="9" width="9" height="6" rx="1.3" fill="currentColor" stroke="none"/></svg> <b>Card<i>Cove</i></b></a>
+    <nav class="sitenav" aria-label="CardCove">
+      <a href="/" aria-current="page">Calculator</a><a href="/wallet/">Wallet builder</a><a href="/compare/">Compare</a><a href="/best/">Best cards</a><a href="/stories/">Stories</a>
+    </nav>
+    <span class="top-sp"></span>
+    <button class="theme-btn" type="button" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <button class="btn-share" id="share" title="Copy a link to this exact setup"><span id="share-ico" aria-hidden="true"></span><span class="lg">Share setup</span><span class="sm">Share</span></button>
     <button class="btn-ghost" id="toggle-panel" aria-controls="panel" aria-expanded="false"><span class="ico" id="filters-ico" aria-hidden="true"></span> <span class="lg2">Spending &amp; filters</span><span class="sm2">Filters</span><span class="badge" id="filter-badge" hidden></span></button>
   </header>
+
+  <nav class="mnav" aria-label="CardCove sections"><a href="/" aria-current="page">Calculator</a><a href="/wallet/">Wallet builder</a><a href="/compare/">Compare</a><a href="/best/">Best cards</a><a href="/stories/">Stories</a></nav>
 
   <div class="layout">
     <aside class="panel" id="panel" aria-label="Spending and filters">
@@ -86,20 +94,25 @@
           <select id="creditmode"><option value="none">Ignore them</option><option value="realistic">Realistic share (≈)</option><option value="full">Full face value</option></select>
         </label>
       </details>
-      <p class="fine">Point values and the realistic share of credits are our estimates — change them above. Issuer rules are as widely reported by applicants, not official policy. Offers checked <span id="asof"></span> — they change often and vary by applicant, so confirm with the issuer. Prototype C · Explorer.</p>
+      <p class="fine">Point values and the realistic share of credits are our estimates — change them above. Issuer rules are as widely reported by applicants, not official policy. Offers checked <span id="asof"></span> — they change often and vary by applicant, so confirm with the issuer.</p>
       <button class="panel-done" id="panel-done"><span>Show results</span></button>
     </aside>
     <div class="scrim" id="scrim"></div>
 
     <main class="main">
+      <section class="hero contours">
+        <p class="kicker"><span>Free</span><span>53 cards</span><span>Never checks your credit</span></p>
+        <h1 class="display">What is each card <em>actually</em> worth to you?</h1>
+        <p class="hero-sub">Set your monthly spending and every card is priced in dollars — bonus, rewards, credits and fees — for how <em>you</em> spend, not an average.</p>
+      </section>
+      <button class="setbar" id="setbar" aria-controls="panel"></button>
+      <div class="picks" id="picks" aria-label="Your picks"></div>
       <div class="toolbar">
         <input type="search" id="q" placeholder="Filter by name, issuer or perk…" aria-label="Filter cards" />
         <div class="legend">
           <span><i class="sw bonus"></i>Bonus</span><span><i class="sw rewards"></i>Rewards</span><span><i class="sw credits"></i>Credits</span><span><i class="sw fee"></i>Fee</span>
         </div>
       </div>
-      <button class="setbar" id="setbar" aria-controls="panel"></button>
-      <h1 class="sr-only">Credit card value calculator: what each card is worth for your spending</h1>
       <div class="summary" id="summary"></div>
       <div class="table-wrap">
         <table class="grid" id="grid">
@@ -129,9 +142,10 @@
       </section>
       <!-- seo:links -->
       <section class="seo-links" aria-label="Guides">
-        <div><h2>Best cards for…</h2><a href="/best/groceries/">Groceries</a><a href="/best/dining/">Dining</a><a href="/best/travel/">Travel</a><a href="/best/hotels/">Hotels</a><a href="/best/airlines/">Airline perks</a><a href="/best/cash-back/">Cash back</a><a href="/best/business/">Business cards</a><a href="/best/no-annual-fee/">No annual fee</a><a href="/best/sign-up-bonus/">Sign-up bonuses</a><a href="/best/0-percent-apr/">0% intro APR</a><a href="/best/building-credit/">Building credit</a></div>
-        <div><h2>Card breakdowns</h2><a href="/cards/chase-sapphire-preferred/">Chase Sapphire Preferred</a><a href="/cards/chase-sapphire-reserve/">Chase Sapphire Reserve</a><a href="/cards/amex-platinum/">American Express Platinum Card</a><a href="/cards/amex-gold/">American Express Gold Card</a><a href="/cards/capital-one-venture-x/">Capital One Venture X</a><a href="/cards/capital-one-venture/">Capital One Venture Rewards</a><a href="/cards/citi-strata-premier/">Citi Strata Premier</a><a href="/cards/bofa-premium-rewards/">Bank of America Premium Rewards</a><a href="/cards/wells-fargo-autograph-journey/">Wells Fargo Autograph Journey</a><a href="/cards/capital-one-ventureone/">Capital One VentureOne Rewards</a><a href="/cards/marriott-boundless/">Marriott Bonvoy Boundless</a><a href="/cards/hilton-surpass/">Hilton Honors Surpass</a><a href="/cards/world-of-hyatt/">World of Hyatt</a><a href="/cards/hilton-honors/">Hilton Honors Card</a><a href="/cards/ihg-premier/">IHG One Rewards Premier</a><a href="/cards/delta-gold/">Delta SkyMiles Gold</a><a href="/cards/united-explorer/">United Explorer</a><a href="/cards/aa-platinum-select/">Citi AAdvantage Platinum Select</a><a href="/cards/chase-freedom-unlimited/">Chase Freedom Unlimited</a><a href="/cards/wells-fargo-active-cash/">Wells Fargo Active Cash</a><a href="/cards/citi-double-cash/">Citi Double Cash</a><a href="/cards/capital-one-savor/">Capital One Savor Cash Rewards</a><a href="/cards/capital-one-quicksilver/">Capital One Quicksilver</a><a href="/cards/amex-blue-cash-preferred/">American Express Blue Cash Preferred</a><a href="/cards/wells-fargo-autograph/">Wells Fargo Autograph</a><a href="/cards/chase-freedom-flex/">Chase Freedom Flex</a><a href="/cards/discover-it-cash-back/">Discover it Cash Back</a><a href="/cards/amex-blue-cash-everyday/">American Express Blue Cash Everyday</a><a href="/cards/bofa-customized-cash/">Bank of America Customized Cash Rewards</a><a href="/cards/bofa-travel-rewards/">Bank of America Travel Rewards</a><a href="/cards/costco-anywhere-visa/">Costco Anywhere Visa</a><a href="/cards/wells-fargo-reflect/">Wells Fargo Reflect</a><a href="/cards/discover-it-secured/">Discover it Secured</a><a href="/cards/capital-one-platinum-secured/">Capital One Platinum Secured</a><a href="/cards/chase-freedom-rise/">Chase Freedom Rise</a><a href="/cards/capital-one-quicksilverone/">Capital One QuicksilverOne</a><a href="/cards/prime-visa/">Amazon Prime Visa</a><a href="/cards/apple-card/">Apple Card</a><a href="/cards/bilt-obsidian/">Bilt Obsidian</a><a href="/cards/southwest-plus/">Southwest Rapid Rewards Plus</a><a href="/cards/chase-ink-preferred/">Chase Ink Business Preferred</a><a href="/cards/chase-ink-unlimited/">Chase Ink Business Unlimited</a><a href="/cards/chase-ink-cash/">Chase Ink Business Cash</a><a href="/cards/amex-blue-business-plus/">American Express Blue Business Plus</a><a href="/cards/capital-one-spark-cash-plus/">Capital One Spark Cash Plus</a></div>
-        <div><h2>CardCove</h2><a href="/about/">About &amp; how we rank</a><a href="/privacy/">Privacy</a></div>
+        <div><h2>Best cards for…</h2><a href="/best/groceries/">Groceries</a><a href="/best/dining/">Dining</a><a href="/best/travel/">Travel</a><a href="/best/hotels/">Hotels</a><a href="/best/airlines/">Airline perks</a><a href="/best/cash-back/">Cash back</a><a href="/best/flat-rate/">Flat rate</a><a href="/best/business/">Business cards</a><a href="/best/no-annual-fee/">No annual fee</a><a href="/best/sign-up-bonus/">Sign-up bonuses</a><a href="/best/0-percent-apr/">0% intro APR</a><a href="/best/no-foreign-fee/">No foreign fees</a><a href="/best/building-credit/">Building credit</a></div>
+        <div><h2>Head to head</h2><a href="/compare/chase-sapphire-preferred-vs-capital-one-venture/">Sapphire Preferred vs Venture Rewards</a><a href="/compare/chase-sapphire-preferred-vs-amex-gold/">Sapphire Preferred vs Gold Card</a><a href="/compare/chase-sapphire-preferred-vs-citi-strata-premier/">Sapphire Preferred vs Strata Premier</a><a href="/compare/chase-sapphire-preferred-vs-chase-sapphire-reserve/">Sapphire Preferred vs Sapphire Reserve</a><a href="/compare/chase-sapphire-reserve-vs-amex-platinum/">Sapphire Reserve vs Platinum Card</a><a href="/compare/chase-sapphire-reserve-vs-capital-one-venture-x/">Sapphire Reserve vs Venture X</a><a href="/compare/amex-platinum-vs-capital-one-venture-x/">Platinum Card vs Venture X</a><a href="/compare/amex-gold-vs-amex-platinum/">Gold Card vs Platinum Card</a><a href="/compare/capital-one-venture-vs-capital-one-venture-x/">Venture Rewards vs Venture X</a><a href="/compare/amex-gold-vs-capital-one-savor/">Gold Card vs Savor Cash Rewards</a><a href="/compare/bilt-obsidian-vs-chase-sapphire-preferred/">Bilt Obsidian vs Sapphire Preferred</a><a href="/compare/citi-double-cash-vs-wells-fargo-active-cash/">Double Cash vs Active Cash</a><a href="/compare/">All comparisons →</a></div>
+        <div><h2>Card breakdowns</h2><a href="/cards/chase-sapphire-preferred/">Chase Sapphire Preferred</a><a href="/cards/chase-sapphire-reserve/">Chase Sapphire Reserve</a><a href="/cards/amex-platinum/">American Express Platinum Card</a><a href="/cards/amex-gold/">American Express Gold Card</a><a href="/cards/capital-one-venture-x/">Capital One Venture X</a><a href="/cards/capital-one-venture/">Capital One Venture Rewards</a><a href="/cards/citi-strata-premier/">Citi Strata Premier</a><a href="/cards/bofa-premium-rewards/">Bank of America Premium Rewards</a><a href="/cards/wells-fargo-autograph-journey/">Wells Fargo Autograph Journey</a><a href="/cards/capital-one-ventureone/">Capital One VentureOne Rewards</a><a href="/cards/marriott-boundless/">Marriott Bonvoy Boundless</a><a href="/cards/hilton-surpass/">Hilton Honors Surpass</a><a href="/cards/world-of-hyatt/">World of Hyatt</a><a href="/cards/hilton-honors/">Hilton Honors Card</a><a href="/cards/ihg-premier/">IHG One Rewards Premier</a><a href="/cards/delta-gold/">Delta SkyMiles Gold</a><a href="/cards/united-explorer/">United Explorer</a><a href="/cards/aa-platinum-select/">Citi AAdvantage Platinum Select</a><a href="/cards/chase-freedom-unlimited/">Chase Freedom Unlimited</a><a href="/cards/wells-fargo-active-cash/">Wells Fargo Active Cash</a><a href="/cards/citi-double-cash/">Citi Double Cash</a><a href="/cards/capital-one-savor/">Capital One Savor Cash Rewards</a><a href="/cards/capital-one-quicksilver/">Capital One Quicksilver</a><a href="/cards/amex-blue-cash-preferred/">American Express Blue Cash Preferred</a><a href="/cards/wells-fargo-autograph/">Wells Fargo Autograph</a><a href="/cards/chase-freedom-flex/">Chase Freedom Flex</a><a href="/cards/discover-it-cash-back/">Discover it Cash Back</a><a href="/cards/amex-blue-cash-everyday/">American Express Blue Cash Everyday</a><a href="/cards/bofa-customized-cash/">Bank of America Customized Cash Rewards</a><a href="/cards/bofa-travel-rewards/">Bank of America Travel Rewards</a><a href="/cards/costco-anywhere-visa/">Costco Anywhere Visa</a><a href="/cards/wells-fargo-reflect/">Wells Fargo Reflect</a><a href="/cards/discover-it-secured/">Discover it Secured</a><a href="/cards/capital-one-platinum-secured/">Capital One Platinum Secured</a><a href="/cards/chase-freedom-rise/">Chase Freedom Rise</a><a href="/cards/capital-one-quicksilverone/">Capital One QuicksilverOne</a><a href="/cards/prime-visa/">Amazon Prime Visa</a><a href="/cards/apple-card/">Apple Card</a><a href="/cards/bilt-obsidian/">Bilt Obsidian</a><a href="/cards/southwest-plus/">Southwest Rapid Rewards Plus</a><a href="/cards/chase-ink-preferred/">Chase Ink Business Preferred</a><a href="/cards/chase-ink-unlimited/">Chase Ink Business Unlimited</a><a href="/cards/chase-ink-cash/">Chase Ink Business Cash</a><a href="/cards/amex-blue-business-plus/">American Express Blue Business Plus</a><a href="/cards/capital-one-spark-cash-plus/">Capital One Spark Cash Plus</a><a href="/cards/citi-strata/">Citi Strata Card</a><a href="/cards/us-bank-altitude-go/">U.S. Bank Altitude Go</a><a href="/cards/us-bank-cash-plus/">U.S. Bank Cash+</a><a href="/cards/bofa-unlimited-cash/">Bank of America Unlimited Cash Rewards</a><a href="/cards/fidelity-rewards/">Fidelity Rewards Visa Signature</a><a href="/cards/robinhood-gold-card/">Robinhood Gold Card</a><a href="/cards/discover-it-miles/">Discover it Miles</a><a href="/cards/hilton-aspire/">Hilton Honors Aspire</a></div>
+        <div><h2>CardCove</h2><a href="/wallet/">Wallet builder</a><a href="/stories/fee-line/">The fee line</a><a href="/stories/credits-gap/">The credits gap</a><a href="/about/">About &amp; how we rank</a><a href="/privacy/">Privacy</a></div>
       </section>
       <!-- /seo:links -->
     </main>
@@ -141,6 +155,7 @@
 
   <script src="cards.js"></script>
   <script src="app.js"></script>
+  <script src="/theme.js"></script>
   <script>document.getElementById("asof").textContent = CC.AS_OF; document.getElementById("filters-ico").innerHTML = CC.icon("sliders"); document.getElementById("share-ico").innerHTML = CC.icon("link");</script>
 </body>
 </html>

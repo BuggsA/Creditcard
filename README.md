@@ -12,7 +12,9 @@ Prototypes A and B carry a `noindex` tag so search engines only index CardCove (
 
 ## Card data
 
-`shared/cards.js` holds 45 real US cards (Chase, American Express, Capital One, Citi, Wells Fargo, Bank of America, Discover, plus Apple Card and Bilt), covering travel, hotel, airline, cash back, 0% APR, credit-building and small-business cards. Offers were researched from issuer pages and card-review sites on the `AS_OF` date in that file.
+`shared/cards.js` holds 53 real US cards (Chase, American Express, Capital One, Citi, Wells Fargo, Bank of America, U.S. Bank, Discover, plus Apple Card, Bilt, Fidelity and Robinhood), covering travel, hotel, airline, cash back, 0% APR, credit-building and small-business cards. Offers were researched from issuer pages and card-review sites on the `AS_OF` date in that file; cards added later carry their own `checked` date (shown on their pages), and `url` links straight to the card's page at the issuer.
+
+The same file holds the **value engine** every page uses: single-card value, cards used together (`walletRewards`: each dollar goes to the best card, caps spill over to the next-best card), **points pooling** (`POOLS`: Chase Freedom/Ink Cash points are worth Sapphire value next to a Sapphire, likewise Citi Double Cash/Strata with Strata Premier and Capital One Quicksilver/Savor with a Venture card), the best card combinations (`bestCombos`), and the spending at which a fee card beats the best no-fee card (`breakEven`). Tests: `node --test tests/*.test.mjs`.
 
 - **Welcome offers change often and many vary by applicant.** Cards whose offer conflicted across sources carry an `offerNote` that is shown to visitors. Every card links to its issuer's site.
 - **APRs are not listed**, because they depend on the applicant. The sites say "Variable — set by issuer".
@@ -22,6 +24,10 @@ Prototypes A and B carry a `noindex` tag so search engines only index CardCove (
 ## CardCove features
 
 Built around the questions people ask most on card forums (e.g. r/CreditCards' recommendation template):
+
+- **Your picks** — above the table: the most valuable card in year one, the best to keep long-term, the best with no annual fee, and the best 2-card setup (with which card to use for what).
+- **Wallet builder** (`/wallet/`, `public/wallet.js`) — the best 1–4 cards to carry together, a "which card to use" cheat sheet (copy or share it), how much each extra card adds, and other strong setups. Keeps cards you have, limits total fees, optimizes for year one or the long run, and counts pooled points at their pooled value.
+- **Compare** (`/compare/`) — pick any two cards; 29 popular matchups have their own page (who wins for 5 household types, what spending would flip it, both together, value chart, side-by-side terms).
 
 - **Cards I already have** — add your current cards and every row shows only what a new card *adds* on top of them ("what should my next card be?").
 - **Can I actually earn the bonus?** — a sign-up bonus only counts when your monthly spending reaches its requirement in time (e.g. $30,000 in 3 months doesn't count at $2,070/mo); the bonus shows struck through, with the spending it needs.
@@ -33,11 +39,21 @@ Built around the questions people ask most on card forums (e.g. r/CreditCards' r
 - **Your assumptions** — value points at simple redemptions (≈1¢), our estimate, or transfer partners (≈2¢); count credits at nothing, a realistic share, or full face value.
 - **Share setup** — the URL always encodes your spending, wallet and assumptions, so a link reproduces the exact table.
 
+## CardCove: design
+
+- **Light and dark themes** follow the device setting; the sun/moon button stores a choice (`cc-theme` in local storage, applied in each page's head before it paints). All colors are tokens in `c-explorer/public/base.css` — edit them there, not in `styles.css` (calculator) or `page.css` (guide pages).
+- **Type:** Fraunces (serif) for headlines, with the key word in italic; Space Grotesk for the interface; JetBrains Mono for numbers.
+- **Card art:** `CC.cardArt(card, size)` in `shared/cards.js` draws each card in its own colors (chip, issuer, name, network) at `xs`/`sm`/`md`/`lg`/`xl`; text scales with the card and light cards get dark ink.
+- **Cove contours:** the topographic lines behind heroes (`class="contours"`, drawn from `icons/contours.svg`) are the brand's background motif.
+- Share images use the same tokens, card art and type (always the dark theme).
+
 ## CardCove: search & sharing
 
 CardCove is built to be found in search and to look good when shared:
 
-- **Guide pages search engines can read** — `c-explorer/public/cards/<id>/` (one "is it worth it?" breakdown per card) and `c-explorer/public/best/<slug>/` (best cards for groceries, dining, travel, hotels, airlines, no annual fee, sign-up bonuses, 0% APR and building credit). Each links into the calculator with the matching spending pre-filled.
+- **Guide pages search engines can read** — `c-explorer/public/cards/<id>/` (one "is it worth it?" breakdown per card), `c-explorer/public/best/` and `best/<slug>/` (best cards for groceries, dining, travel, hotels, airlines, cash back, flat rate, business, no annual fee, sign-up bonuses, 0% APR, no foreign fees and building credit) and `compare/<a>-vs-<b>/`. Each links into the calculator with the matching spending pre-filled.
+- **Facts of their own on every page** (the lesson from Paybook: Google holds back template pages that only restate terms) — card pages have a "What stands out" box (rank among all cards, the spending at which the fee pays off, credits advertised vs. counted, best partner card, points pooling), a value-by-spending chart against the best no-fee card, and ranks for five household types; comparison pages work out who wins for each household and what would flip it.
+- **Stories** (`/stories/`) — shareable data pieces: *The fee line* (break-even spending for every annual-fee card, with and without credits) and *The credits gap* (advertised credits vs. what people use). Each figure has `id="infographic"` and its own share image. This is what earns links.
 - **Tags on every page** — title, description, canonical URL, Open Graph and Twitter/X preview tags, plus schema.org structured data (`CreditCard`, `ItemList`, `BreadcrumbList`, `WebApplication`).
 - **Share images** — a 1200×630 preview image for the home page and for every card (`c-explorer/public/og/`), plus app icons and a web app manifest for "Add to Home Screen".
 - **`sitemap.xml` and `robots.txt`**, and real 404s for unknown URLs.
@@ -63,7 +79,7 @@ node scripts/build-cardcove-pages.mjs
 node scripts/build-cardcove-images.mjs
 ```
 
-The images script needs Playwright (`npm i -D playwright && npx playwright install chromium`). Once the site is live, submit `https://<your-domain>/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+Run the pages script before the images script (it writes `scripts/.cardcove-pages.json`, the list of comparisons and stories the images script draws). The images script needs Playwright (`npm i -D playwright && npx playwright install chromium`). Once the site is live, submit `https://<your-domain>/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Run locally
 
@@ -89,6 +105,8 @@ Each folder is its own Cloudflare Worker that serves static assets (`wrangler.js
 The Worker name in the dashboard should match the `name` in that folder's `wrangler.jsonc` (or edit the file to match yours).
 
 **Manual:** `cd a-finder && npx wrangler deploy`
+
+**Preview of a branch (CardCove):** `cd c-explorer && npx wrangler deploy -c wrangler.preview.jsonc` publishes a separate Worker, `cardcove-preview`, on your workers.dev subdomain. It never redirects to the live domain and sends `noindex` (plus a robots.txt that disallows everything), so search engines ignore it. Delete it in the Cloudflare dashboard when you're done.
 
 ## Editing card data
 
