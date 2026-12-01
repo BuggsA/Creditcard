@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+const context = {window:{}};
+vm.runInNewContext(fs.readFileSync(new URL("../shared/cards.js",import.meta.url),"utf8"),context);
+const cc=context.window.CC;
+const zero={};
+assert.equal(cc.yearlyRewards(cc.byId("chase-freedom-flex"),zero),0);
+assert.equal(cc.creditsValue(cc.byId("chase-freedom-flex"),zero),0);
+assert.equal(cc.creditsValue(cc.byId("capital-one-venture-x"),zero,true),250);
+assert.equal(cc.creditsValue(cc.byId("delta-gold"),zero,true),50);
+assert.equal(cc.yearlyRewards(cc.byId("marriott-boundless"),{groceries:500}),126);
+assert.equal(cc.bonusValue(cc.byId("discover-it-cash-back"),zero),0);
+assert.equal(cc.bonusValue(cc.byId("discover-it-cash-back"),{other:1000}),320);
+assert.equal(cc.yearlyRewards(cc.byId("bofa-customized-cash"),{dining:100},true),72);
+console.log("Targeted regression tests passed");
